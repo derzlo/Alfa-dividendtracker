@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Дивидендный Портфель v1.6 | Альфа-Инвестиции</title>
+<title>Дивидендный Портфель v1.8 | Альфа-Инвестиции</title>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- SheetJS (xlsx) -->
@@ -24,7 +24,7 @@
 <!-- Экран загрузки -->
 <div class="min-h-[80vh] flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-800 rounded-3xl bg-slate-900/40 text-center cursor-pointer hover:border-red-500/50 transition" id="uploadScreen">
 <div class="text-6xl mb-4">📊</div>
-<h1 class="text-3xl font-bold text-white mb-2">Дивидендный Трекер v1.6</h1>
+<h1 class="text-3xl font-bold text-white mb-2">Дивидендный Трекер v1.8</h1>
 <p class="text-slate-400 mb-6 text-sm">Перетащите генеральный брокерский отчёт Альфа-Инвестиций (.xlsx) или выберите файл</p>
 <label class="bg-red-600 hover:bg-red-500 text-white px-6 py-3 rounded-xl cursor-pointer font-semibold transition text-sm shadow-lg mb-8">
         Выбрать файл отчёта
@@ -40,12 +40,18 @@
           Перейдите в раздел <strong class="text-slate-200">«Главный»</strong> → нажмите на своё имя → <strong class="text-slate-200">Действия</strong> → <strong class="text-slate-200">Отчёты</strong> → <strong class="text-slate-200">Заказ документов</strong> → <strong class="text-slate-200">Отчёт</strong> → <strong class="text-slate-200">Брокерский отчёт</strong> (за нужный период).
         </p>
 </div>
+<div class="mt-4 hidden" id="restoreBox">
+<div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 max-w-lg mx-auto flex items-center justify-between gap-3 cursor-default" onclick="event.stopPropagation()">
+<div class="text-left"><div class="text-xs text-slate-400">Прошлая сессия:</div><div class="text-sm text-white font-medium" id="restoreFileName">—</div><div class="text-[10px] text-slate-500" id="restoreDate"></div></div>
+<div class="flex items-center gap-2"><button class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition" id="restoreBtn">Восстановить</button><button class="text-slate-500 hover:text-white px-2 text-sm" id="discardBtn" title="Удалить сохранение">✕</button></div>
+</div>
+</div>
 <div class="mt-4 text-red-400 text-sm font-medium hidden" id="loadingText">⏳ Обработка отчёта...</div>
 </div>
 <!-- Основной дашборд -->
 <div class="hidden space-y-6" id="dashboardScreen"><div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-xl">
 <div class="flex items-center space-x-3">
-<h1 class="text-xl font-bold text-white">Дивидендный Портфель <span class="text-xs font-normal text-slate-400 ml-2">v1.6</span></h1>
+<h1 class="text-xl font-bold text-white">Дивидендный Портфель <span class="text-xs font-normal text-slate-400 ml-2">v1.8</span></h1>
 <span class="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Альфа-Инвестиции</span>
 </div>
 <div class="flex items-center space-x-3 w-full sm:w-auto">
@@ -214,8 +220,16 @@
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5">
 <div><div class="text-xs text-slate-500">Пополнения</div><div class="text-lg font-bold text-emerald-400 mt-1" id="depositsEl">—</div></div>
 <div><div class="text-xs text-slate-500">Выводы</div><div class="text-lg font-bold text-red-400 mt-1" id="withdrawalsEl">—</div></div>
-<div><div class="text-xs text-slate-500">Выплаты</div><div class="text-lg font-bold text-blue-400 mt-1" id="cashDivsEl">—</div></div><div><div class="text-xs text-slate-500">Комиссии</div><div class="text-lg font-bold text-amber-400 mt-1" id="cashFeesEl">—</div></div>
+<div><div class="text-xs text-slate-500">Выплаты</div><div class="text-lg font-bold text-blue-400 mt-1" id="cashDivsEl">—</div></div><div><div class="text-xs text-slate-500">Комиссии</div><div class="text-lg font-bold text-amber-400 mt-1" id="cashFeesEl">—</div></div><div><div class="text-xs text-slate-500">Реализованный результат продаж</div><div class="text-lg font-bold mt-1" id="realizedTotalEl">—</div><div class="text-xs text-slate-500 mt-1">выручка − средняя себестоимость − комиссии</div></div>
 </div>
+</div><div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
+<div class="p-5 border-b border-slate-800"><h2 class="text-base font-bold text-white">📤 Продажи и реализованный результат</h2>
+<div class="text-xs text-slate-500 mt-1">Средневзвешенная себестоимость: покупки наращивают стоимость (с комиссией), продажи списывают по средней цене.</div></div>
+<div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-300"><thead class="bg-slate-950 uppercase text-slate-400"><tr><th class="px-5 py-3">Актив</th><th class="px-5 py-3 text-right">Продано, шт</th><th class="px-5 py-3 text-right">Выручка</th><th class="px-5 py-3 text-right">Себестоимость проданного</th><th class="px-5 py-3 text-right">Результат</th><th class="px-5 py-3 text-right">Остаток, шт</th></tr></thead><tbody id="realizedBody" class="divide-y divide-slate-800/60 font-mono"></tbody></table></div>
+</div><div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
+<div class="p-5 border-b border-slate-800"><h2 class="text-base font-bold text-white">🧾 Налоги по годам</h2>
+<div class="text-xs text-slate-500 mt-1">«При выплате» — налог, удержанный у источника (из комментариев к дивидендам и купонам); «НДФЛ доп.» — отдельные списания налога. Это разные события удержания, одна сумма дважды не считается.</div></div>
+<div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-300"><thead class="bg-slate-950 uppercase text-slate-400"><tr><th class="px-5 py-3">Год</th><th class="px-5 py-3 text-right">Удержан при выплате</th><th class="px-5 py-3 text-right">НДФЛ доп.</th><th class="px-5 py-3 text-right">Итого</th></tr></thead><tbody id="taxesBody" class="divide-y divide-slate-800/60 font-mono"></tbody></table></div>
 </div><div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-lg">
 <h3 class="text-sm font-semibold mb-4 text-slate-200">📊 Движение средств по годам</h3>
 <div class="h-64"><canvas id="capitalChart"></canvas></div>
@@ -239,7 +253,10 @@
 </div><div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-lg lg:col-span-2">
 <h3 class="text-sm font-semibold mb-4 text-slate-200">Топ доноров дохода</h3>
 <div class="h-64 flex items-center justify-center"><canvas id="donorsChart"></canvas></div>
-</div></div><div class="tab-panel space-y-6" id="tab-journal"><div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-lg"><div class="p-6 border-b border-slate-800"><div class="flex flex-col lg:flex-row justify-between lg:items-center gap-3"><div><h2 class="text-lg font-bold text-white">📋 Журнал операций</h2><div class="text-xs text-slate-500 mt-1">Вся история операций из брокерского отчёта: покупки, продажи, личные пополнения, дивиденды, купоны, комиссии, налоги и прочие движения.</div><div class="text-xs text-blue-400 mt-1" id="journalCountEl"></div></div><div class="flex flex-col sm:flex-row gap-2"><select id="journalTypeSelect" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="all">Все операции</option><option value="buy">Покупки</option><option value="sell">Продажи</option><option value="deposit">Пополнения</option><option value="dividend">Дивиденды</option><option value="coupon">Купоны</option><option value="commission">Комиссии</option><option value="tax">Налоги</option><option value="withdrawal">Выводы</option><option value="other">Прочее</option></select><select id="journalYearSelect" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="all">Все годы</option></select><select id="journalCompanySelect" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="all">Все компании</option></select><input class="w-full sm:w-56 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" id="journalSearchInput" placeholder="Поиск..." type="text"></div></div></div><div class="overflow-x-auto max-h-[34rem]"><table class="w-full text-left text-xs text-slate-300"><thead class="bg-slate-950 uppercase text-slate-400 sticky top-0 z-10"><tr><th class="px-5 py-3">Дата</th><th class="px-5 py-3">Тип</th><th class="px-5 py-3">Компания / актив</th><th class="px-5 py-3 text-right">Количество</th><th class="px-5 py-3 text-right">Цена</th><th class="px-5 py-3 text-right">Сумма</th><th class="px-5 py-3">Комментарий</th></tr></thead><tbody id="journalTableBody" class="divide-y divide-slate-800/60 font-mono"></tbody></table></div></div></div>
+</div></div><div class="tab-panel space-y-6" id="tab-journal"><div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-lg"><div class="p-5 sm:p-6 border-b border-slate-800 space-y-3"><div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><h2 class="text-lg font-bold text-white">📋 Журнал операций</h2><div class="text-xs text-blue-400 font-medium" id="journalCountEl"></div></div><div class="text-xs text-slate-500 leading-relaxed">Вся история операций из отчёта: покупки, продажи, пополнения, дивиденды, купоны, комиссии, налоги и прочие движения.</div><div class="flex flex-wrap items-center gap-2"><select id="journalTypeSelect" class="w-full sm:w-auto bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="all">Все операции</option><option value="buy">Покупки</option><option value="sell">Продажи</option><option value="deposit">Пополнения</option><option value="dividend">Дивиденды</option><option value="coupon">Купоны</option><option value="commission">Комиссии</option><option value="tax">Налоги</option><option value="withdrawal">Выводы</option><option value="settlement">Расчёты по сделкам</option><option value="other">Прочее</option></select><select id="journalYearSelect" class="w-full sm:w-auto bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="all">Все годы</option></select><select id="journalCompanySelect" class="w-full sm:w-auto bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="all">Все компании</option></select><input class="w-full sm:w-auto sm:flex-1 sm:max-w-[14rem] bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" id="journalSearchInput" placeholder="Поиск..." type="text"><button id="journalCsvBtn" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl px-3 py-2 text-xs font-medium transition whitespace-nowrap" title="Экспорт отфильтрованного журнала в CSV для Excel">⬇ CSV</button></div></div><div class="overflow-x-auto max-h-[34rem]"><table class="w-full text-left text-xs text-slate-300"><thead class="bg-slate-950 uppercase text-slate-400 sticky top-0 z-10"><tr><th class="px-5 py-3">Дата</th><th class="px-5 py-3">Тип</th><th class="px-5 py-3">Компания / актив</th><th class="px-5 py-3 text-right">Количество</th><th class="px-5 py-3 text-right">Цена</th><th class="px-5 py-3 text-right">Сумма</th><th class="px-5 py-3">Комментарий</th></tr></thead><tbody id="journalTableBody" class="divide-y divide-slate-800/60 font-mono"></tbody></table></div></div><div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
+<div class="p-5 border-b border-slate-800"><h2 class="text-base font-bold text-white">🔍 Качество парсинга</h2>
+<div class="text-xs text-slate-500 mt-1">Что трекер распознал в отчёте. Нераспознанные формулировки остаются в «Прочее» журнала и не теряются.</div></div>
+<table class="w-full text-xs"><tbody id="qualityBody"></tbody></table></div></div>
 </div>
 <!-- Аккуратный футер с поддержкой и ссылкой на GitHub -->
 <footer id="donateSection" class="mt-8 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
@@ -270,6 +287,8 @@
       'RU000A100Q43': 'AKEU', 'RU000A100HQ5': 'RSHU', 'RU000A102EK1': 'TBIO',
       'US7496552057': 'AGRO', 'RU000A1071D5': 'TKIB', 'RU000A103VN7': 'TCBR'
     };
+    // Единая точка поиска котировки: ISIN → данные MOEX; до загрузки котировок — фолбэк по тикеру
+    const getQuote = (isin) => state.moexData[isin] || (KNOWN_TICKERS[isin] ? state.moexData[KNOWN_TICKERS[isin]] : null);
     const formatCurrency = (val) => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2 }).format(val || 0);
     const setText = (id,v) => { const el=document.getElementById(id); if(el) el.innerText=v; };
 
@@ -307,7 +326,7 @@
         document.querySelectorAll('.filter-btn').forEach(b => { b.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-medium transition-colors bg-slate-900 text-slate-400 hover:bg-slate-800 border border-slate-800'; });
         e.target.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-medium transition-colors bg-blue-600 text-white';
         state.filter = e.target.dataset.filter;
-        renderCharts(); renderPayoutsTable();
+        renderCharts();
       });
     });
 
@@ -316,6 +335,7 @@
     document.getElementById('journalCompanySelect')?.addEventListener('change',e=>{state.journalCompany=e.target.value;renderJournal();});
     document.getElementById('journalYearSelect')?.addEventListener('change',e=>{state.journalYear=e.target.value;renderJournal();});
     document.getElementById('journalSearchInput')?.addEventListener('input',e=>{state.searchQuery=e.target.value;renderJournal();});
+    document.getElementById('journalCsvBtn')?.addEventListener('click',exportJournalCsv);
     document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');const panel=document.getElementById('tab-'+btn.dataset.tab);if(panel)panel.classList.add('active');setTimeout(()=>{renderCharts();renderForecast();renderReinvest();renderSectors();renderPortfolio();},20);}));
 
     async function fetchMoexQuotes() {
@@ -343,12 +363,14 @@
             const sIsin = json.securities?.columns.indexOf('ISIN');
             const sPrev = json.securities?.columns.indexOf('PREVPRICE');
 
+            const sName = json.securities?.columns.indexOf('SHORTNAME');
             secRows.forEach(r => {
               const secid = r[sSecId], isin = r[sIsin];
               const price = live[secid] || parseFloat(r[sPrev]) || 0;
+              const name = sName > -1 ? String(r[sName] || '') : '';
               if (price > 0) {
-                if (isin) newMap[isin] = { secid, price };
-                if (secid) newMap[secid] = { secid, price };
+                if (isin) newMap[isin] = { secid, price, name };
+                if (secid) newMap[secid] = { secid, price, name };
                 matched++;
               }
             });
@@ -371,82 +393,10 @@
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: 'array', cellDates: true });
 
-        const cashName = wb.SheetNames.find(n => n.toLowerCase().includes('движение'));
-        let payments = [];
-        let rawCashFlow = [];
-        if (cashName) {
-          const raw = XLSX.utils.sheet_to_json(wb.Sheets[cashName], { header: 1 });
-          raw.forEach((row, i) => {
-            if (!row || row.length < 5) return;
-            const rowText = row.map(c => String(c || '').toLowerCase()).join(' ');
-
-            let dateObj = null;
-            row.forEach(c => {
-              if (c instanceof Date) { dateObj = c; }
-              else if (/\d{2}\.\d{2}\.\d{4}/.test(String(c))) {
-                const m = String(c).match(/(\d{2})\.(\d{2})\.(\d{4})/);
-                dateObj = new Date(`${m[3]}-${m[2]}-${m[1]}`);
-              }
-            });
-
-            if (!dateObj) return;
-
-            let amountVal = 0;
-            for (let j = 4; j < row.length; j++) {
-              const val = parseAmount(row[j]);
-              if (val > 0) { amountVal = val; break; }
-            }
-
-            if (rowText.includes('ввод') || rowText.includes('пополнение') || rowText.includes('зачисление') || rowText.includes('перевод денежных средств') || rowText.includes('внесение')) {
-              rawCashFlow.push({ dateObj, type: 'deposit', amount: amountVal });
-            } else if (rowText.includes('вывод') || rowText.includes('списание')) {
-              rawCashFlow.push({ dateObj, type: 'withdrawal', amount: amountVal });
-            }
-
-            if (!rowText.includes('дивиденд') && !rowText.includes('купон')) return;
-
-            let comment = '';
-            row.forEach(c => { if (String(c).toLowerCase().includes('дивиденд') || String(c).toLowerCase().includes('купон')) comment = String(c); });
-
-            let net = amountVal;
-            if (net === 0) return;
-
-            const isDiv = comment.toLowerCase().includes('дивиденд');
-            const assetMatch = comment.match(/(?:по акциям|акциям|облигации|АО|ПАО|гдр)\s+([^.\(\)]+)/i);
-            const asset = assetMatch ? assetMatch[1].trim().substring(0, 50) : comment.substring(0, 80);
-            const taxMatch = comment.match(/\(Удержан налог\s+(\d+(?:\.\d+)?)\s*руб\.\)/i);
-            const tax = taxMatch ? parseFloat(taxMatch[1]) : 0;
-
-            payments.push({ id: i, dateObj, type: isDiv ? 'dividend' : 'coupon', typeName: isDiv ? 'Дивиденд' : 'Купон', asset, netAmount: net, tax });
-          });
-          payments.sort((a, b) => a.dateObj - b.dateObj);
-          rawCashFlow.sort((a, b) => a.dateObj - b.dateObj);
-        }
-
-        const tradesName = wb.SheetNames.find(n => n.toLowerCase().includes('завершенные') || n.toLowerCase().includes('завершённые'));
-        const buyAverages = {};
-        if (tradesName) {
-          const tRows = XLSX.utils.sheet_to_json(wb.Sheets[tradesName], { header: 1 });
-          const summary = {};
-          tRows.forEach(r => {
-            if (!r) return;
-            let isin = '', idx = -1;
-            r.forEach((c, j) => { const m = String(c || '').trim().match(/\b(RU[A-Z0-9]{10}|US[A-Z0-9]{10})\b/); if(m){ isin = m[1]; idx = j; } });
-            if (isin && idx >= 0) {
-              const nums = [];
-              for (let k = idx + 1; k < r.length; k++) { const v = parseAmount(r[k]); if (v > 0) nums.push(v); }
-              if (nums.length >= 2) {
-                const qty = nums[0], val = nums.length >= 3 ? nums[2] : (qty * nums[1]);
-                const rowStr = r.map(c => String(c || '')).join(' ').toLowerCase();
-                if (!rowStr.includes('репо') && qty > 0 && val > 0) {
-                  if (!summary[isin]) summary[isin] = { q: 0, v: 0 };
-                  summary[isin].q += qty; summary[isin].v += val;
-                }
-              }
-            }
-          });
-          for (let isin in summary) buyAverages[isin] = summary[isin].v / summary[isin].q;
-        }
+        // Средневзвешенная себестоимость по сделкам: покупки наращивают стоимость (с комиссией),
+        // продажи списывают по средней; закрытые позиции дают реализованный результат
+        const trades = parseTradesSheet(wb);
+        const ledger = buildTradeLedger(trades);
 
         const posName = wb.SheetNames.find(n => n.toLowerCase().includes('динамика')) || wb.SheetNames[0];
         let positions = [];
@@ -455,17 +405,19 @@
           const processed = new Set();
           pRows.forEach((r, i) => {
             let isin = '';
-            r.forEach(c => { const m = String(c || '').trim().match(/\b(RU[A-Z0-9]{10}|US[A-Z0-9]{10})\b/); if(m) isin = m[1]; });
+            r.forEach(c => { const m = String(c || '').trim().match(/\b([A-Z]{2}[A-Z0-9]{9}\d)\b/); if(m) isin = m[1]; });
             if (isin && !processed.has(isin)) {
               processed.add(isin);
               const prev = pRows[i - 1] || [];
               const strCand = prev.filter(c => typeof c === 'string' && c.trim().length > 3 && !['Акции', 'Прочее', 'НРД', 'Валюта', 'Инструмент'].includes(c.trim()));
-              const name = strCand.length > 0 ? String(strCand[0]).replace(/["'»«]/g, '').trim() : isin;
+              const rawName = strCand.length > 0 ? String(strCand[0]).replace(/["'»«]/g, '').trim() : isin;
+              const name = cleanIssuerName(rawName) || rawName;
               const nums = [];
               prev.forEach(c => { const v = parseAmount(c); if (v > 0) nums.push(v); });
               const qty = nums.length > 0 ? nums[0] : 0;
               const alfaVal = nums.length > 1 ? nums[1] : 0;
-              const avgBuy = buyAverages[isin] || (alfaVal > 0 && qty > 0 ? alfaVal / qty : 0);
+              const led = ledger[isin];
+              const avgBuy = led && led.avg > 0 ? led.avg : (alfaVal > 0 && qty > 0 ? alfaVal / qty : 0);
               const buyCost = avgBuy * qty;
 
               if (qty > 0) {
@@ -474,32 +426,48 @@
             }
           });
         }
+        // Карта позиций для канонизации эмитентов выплат (имя + тикер)
+        const positionsByIsin = {};
+        positions.forEach(p => { positionsByIsin[p.isin] = { name: p.name, ticker: (state.moexData[p.isin] && state.moexData[p.isin].secid) || KNOWN_TICKERS[p.isin] || '' }; });
 
         state.workbook = wb;
-        state.transactions = buildTransactionsFromWorkbook(wb);
+        state.transactions = buildTransactionsFromWorkbook(wb, trades);
+        state.parseStats = getParseStats();
+        // Выплаты и денежный поток — из единого парсера «Движение ДС» (buildTransactionsFromWorkbook),
+        // чтобы дивиденды в дашборде и в журнале считались из одного источника
+        const cashTx = state.transactions.filter(t => t.source === 'cash');
+        const payments = cashTx
+          .filter(t => t.type === 'dividend' || t.type === 'coupon')
+          .map(t => ({ id: t.row, dateObj: t.dateObj, type: t.type, typeName: t.label, asset: canonicalIssuer(t.asset, t.isin, positionsByIsin, t.comment.split(': ').slice(1).join(': ').substring(0, 200)), netAmount: Math.abs(t.amount), tax: t.tax || 0, isin: t.isin || '' }))
+          .filter(p => p.netAmount > 0)
+          .sort((a, b) => a.dateObj - b.dateObj);
         state.rawCashFlow = state.transactions.filter(t => t.type === 'deposit' || t.type === 'withdrawal').map(t => ({ dateObj:t.dateObj, type:t.type, amount:Math.abs(t.amount) }));
         state.payments = payments;
         state.positions = positions;
+        state.ledger = ledger;
+
+        // Сохраняем сессию в localStorage, чтобы не загружать отчёт заново
+        try {
+          localStorage.setItem('alfaTrackerSession', JSON.stringify({
+            savedAt: Date.now(), fileName: file.name,
+            payments: state.payments, positions: state.positions, transactions: state.transactions,
+            rawCashFlow: state.rawCashFlow, ledger: state.ledger, parseStats: state.parseStats || null
+          }));
+        } catch (e) { console.warn('Не удалось сохранить сессию:', e); }
 
         const years = Array.from(new Set(payments.map(p => p.dateObj.getFullYear()))).sort((a,b)=>b-a);
+        const latestYear = years.length ? years[0] : 'all';
         const cardSelect = document.getElementById('cardYearSelect');
         const chartSelect = document.getElementById('chartYearSelect');
-        if(cardSelect) cardSelect.innerHTML = '<option value="all">Все года</option>' + years.map(y => `<option value="${y}" ${y===2026?'selected':''}>${y} год</option>`).join('');
+        if(cardSelect) cardSelect.innerHTML = '<option value="all">Все года</option>' + years.map(y => `<option value="${y}" ${y===latestYear?'selected':''}>${y} год</option>`).join('');
         if(chartSelect) chartSelect.innerHTML = '<option value="all">Все года</option>' + years.map(y => `<option value="${y}">${y} год</option>`).join('');
-        state.selectedCardYear = '2026';
+        state.selectedCardYear = String(latestYear);
         state.selectedChartYear = 'all';
 
         uploadScreen.classList.add('hidden');
         document.getElementById('dashboardScreen').classList.remove('hidden');
 
-        try { renderMetrics(); } catch(e) { console.warn('renderMetrics',e); }
-        try { renderPortfolio(); } catch(e) { console.warn('renderPortfolio',e); }
-        try { renderCharts(); } catch(e) { console.warn('renderCharts',e); }
-        try { renderForecast(); } catch(e) { console.warn('renderForecast',e); }
-        try { renderReinvest(); } catch(e) { console.warn('renderReinvest',e); }
-        try { renderSectors(); } catch(e) { console.warn('renderSectors',e); }
-        try { renderJournal(); } catch(e) { console.warn('renderJournal',e); }
-        try { renderPayoutsTable(); } catch(e) { console.warn('renderPayoutsTable',e); }
+        renderAll();
         if (positions.length > 0) fetchMoexQuotes();
 
       } catch (err) {
@@ -509,6 +477,269 @@
       }
     }
 
+    // Восстановление последней сессии из localStorage (даты конвертируются обратно из ISO-строк)
+    function restoreSession(){
+      try {
+        const raw = localStorage.getItem('alfaTrackerSession'); if (!raw) return false;
+        const d = JSON.parse(raw);
+        const revive = list => (list || []).map(t => ({ ...t, dateObj: new Date(t.dateObj) }));
+        state.transactions = revive(d.transactions);
+        state.payments = revive(d.payments);
+        state.rawCashFlow = revive(d.rawCashFlow);
+        state.positions = d.positions || [];
+        state.ledger = d.ledger || {};
+        state.parseStats = d.parseStats || null;
+        const years = Array.from(new Set(state.payments.map(p => p.dateObj.getFullYear()))).sort((a,b)=>b-a);
+        const latest = years.length ? String(years[0]) : 'all';
+        const fill = sel => { if (sel) sel.innerHTML = '<option value="all">Все года</option>' + years.map(y => `<option value="${y}">${y} год</option>`).join(''); };
+        fill(document.getElementById('cardYearSelect')); fill(document.getElementById('chartYearSelect'));
+        if (document.getElementById('cardYearSelect')) document.getElementById('cardYearSelect').value = latest;
+        state.selectedCardYear = latest; state.selectedChartYear = 'all';
+        document.getElementById('uploadScreen').classList.add('hidden');
+        document.getElementById('dashboardScreen').classList.remove('hidden');
+        renderAll();
+        if (state.positions.length > 0) fetchMoexQuotes();
+        return true;
+      } catch (e) { console.warn('Не удалось восстановить сессию:', e); return false; }
+    }
+
+    // Предложение восстановить прошлую сессию при загрузке страницы
+    (function initRestore(){
+      try {
+        const raw = localStorage.getItem('alfaTrackerSession'); if (!raw) return;
+        const d = JSON.parse(raw);
+        const box = document.getElementById('restoreBox'); if (!box) return;
+        document.getElementById('restoreFileName').innerText = d.fileName || 'отчёт';
+        document.getElementById('restoreDate').innerText = d.savedAt ? new Date(d.savedAt).toLocaleString('ru-RU') : '';
+        box.classList.remove('hidden');
+        document.getElementById('restoreBtn').addEventListener('click', () => { if (restoreSession()) box.classList.add('hidden'); });
+        document.getElementById('discardBtn').addEventListener('click', () => {
+          try { localStorage.removeItem('alfaTrackerSession'); } catch (e) {}
+          box.classList.add('hidden');
+        });
+      } catch (e) {}
+    })();
+
+
+    // ===== PARSING CORE (начало) — чистые функции парсинга без DOM; этот блок тестируется в Node =====
+    // Налог из комментария выплаты: «(Удержан налог 12 руб.)», в т.ч. с пробелами-разделителями и запятой
+    function parseTaxFromComment(comment){
+      const m=String(comment||'').match(/Удержан налог\s+([\d.,\s]+?)\s*руб/i);
+      return m ? parseAmount(m[1]) : 0;
+    }
+
+    // Статистика последнего парсинга — для панели качества
+    let lastParseStats = {};
+    function getParseStats(){ return lastParseStats; }
+
+    // Поиск именованных колонок листа «Движение ДС» по шапке:
+    // формат А — «Дата | Наименование операции | Комментарий» + валютные подколонки RUB/USD/EUR (сумма со знаком);
+    // формат Б — колонки «Приход»/«Расход».
+    function findCashColumns(rows){
+      const res={dateCol:-1,opCol:-1,commentCol:-1,rubCol:-1,usdCol:-1,eurCol:-1,colIn:-1,colOut:-1,headerRow:-1};
+      for(let i=0;i<Math.min(rows.length,40);i++){
+        const r=rows[i]||[];
+        r.forEach((c,idx)=>{
+          const s=String(c||'').toLowerCase().trim();
+          if(!s)return;
+          if(res.dateCol<0&&s==='дата'){res.dateCol=idx;res.headerRow=i;}
+          if(res.opCol<0&&s.includes('наименование операции'))res.opCol=idx;
+          if(res.commentCol<0&&s.startsWith('комментарий'))res.commentCol=idx;
+        });
+        if(res.headerRow>-1&&res.opCol>-1){
+          for(let k=i;k<=Math.min(i+2,rows.length-1);k++){
+            (rows[k]||[]).forEach((c,idx)=>{
+              const s=String(c||'').trim().toUpperCase();
+              if(s==='RUB'&&res.rubCol<0)res.rubCol=idx;
+              if(s==='USD'&&res.usdCol<0)res.usdCol=idx;
+              if(s==='EUR'&&res.eurCol<0)res.eurCol=idx;
+            });
+          }
+          break;
+        }
+      }
+      for(let i=0;i<Math.min(rows.length,8);i++){
+        const r=rows[i]||[];
+        r.forEach((c,idx)=>{
+          const s=String(c||'').toLowerCase().trim();
+          if(!s)return;
+          if(res.colIn<0&&/приход/.test(s))res.colIn=idx;
+          if(res.colOut<0&&/расход/.test(s))res.colOut=idx;
+        });
+        if(res.colIn>-1&&res.colOut>-1&&res.colIn!==res.colOut)break;
+      }
+      return res;
+    }
+
+    // Поиск именованных колонок листа «Завершенные сделки» по строке-шапке
+    // (№ сделки | Дата заключен. | ISIN/рег.код | Актив | Количество | Цена | Сумма | Валюта | Комиссия банка)
+    function findTradeColumns(rows){
+      const res={headerRow:-1,dealCol:-1,dateCol:-1,isinCol:-1,assetCol:-1,qtyCol:-1,priceCol:-1,sumCol:-1,curCol:-1,feeCol:-1,commentCol:-1};
+      for(let i=0;i<Math.min(rows.length,40);i++){
+        const r=rows[i]||[];
+        let hasDeal=false,hasQty=false;
+        r.forEach((c,idx)=>{
+          const s=String(c||'').toLowerCase().replace(/\s+/g,' ').trim();
+          if(!s)return;
+          if(s.includes('№ сделки')){res.dealCol=idx;hasDeal=true;}
+          if(s.startsWith('дата заключен'))res.dateCol=idx;
+          if(s.startsWith('isin'))res.isinCol=idx;
+          if(s.includes('количество актива')){res.qtyCol=idx;hasQty=true;}
+          if(res.assetCol<0&&s==='актив')res.assetCol=idx;
+          if(s.startsWith('цена'))res.priceCol=idx;
+          if(s.startsWith('сумма сделки'))res.sumCol=idx;
+          if(s==='валюта расчетов')res.curCol=idx;
+          if(s.includes('комиссия банка'))res.feeCol=idx;
+          if(s.startsWith('коммент'))res.commentCol=idx;
+        });
+        if(hasDeal&&hasQty&&res.isinCol>-1){res.headerRow=i;break;}
+      }
+      return res;
+    }
+
+    // Парсинг сделок по именованным колонкам. Направление — только по знаку количества
+    // (у продаж количество отрицательное, при этом сумма сделки положительная).
+    // Комиссия — из своей колонки, а не эвристикой. ISIN — любой 12-символьный (RU/US/NL/...).
+    function parseTradesSheet(wb){
+      const out=[];
+      const stats={rows:0,repo:0,parsed:0};
+      const tradesName=wb.SheetNames.find(n=>n.toLowerCase().includes('завершенные')||n.toLowerCase().includes('завершённые')||n.toLowerCase().includes('сделк'));
+      if(!tradesName)return out;
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[tradesName],{header:1,defval:null});
+      const cols=findTradeColumns(rows);
+      rows.forEach((r,i)=>{
+        if(!r)return;
+        if(cols.headerRow>-1&&i<=cols.headerRow)return;
+        const rowText=r.map(c=>String(c||'')).join(' ').toLowerCase();
+        if(!rowText.trim())return;
+        if(/репо/.test(rowText)){stats.repo++;return;}
+        stats.rows++;
+
+        let isin=cols.isinCol>-1?String(r[cols.isinCol]||'').trim().toUpperCase():'';
+        if(!/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(isin)){
+          isin=(rowText.toUpperCase().match(/[A-Z]{2}[A-Z0-9]{9}\d/)||[])[0]||'';
+        }
+        const qtyRaw=cols.qtyCol>-1?parseAmount(r[cols.qtyCol]):0;
+        const price=cols.priceCol>-1?Math.abs(parseAmount(r[cols.priceCol])):0;
+        const sum=cols.sumCol>-1?Math.abs(parseAmount(r[cols.sumCol])):0;
+        const fee=cols.feeCol>-1?Math.abs(parseAmount(r[cols.feeCol])):0;
+        const currency=cols.curCol>-1?String(r[cols.curCol]||'').trim().toUpperCase():'RUB';
+        if(!qtyRaw&&!(sum||price))return; // строка без данных сделки
+
+        let d=null;
+        if(cols.dateCol>-1&&r[cols.dateCol] instanceof Date&&!isNaN(r[cols.dateCol]))d=r[cols.dateCol];
+        if(!d){const dm=rowText.match(/\d{2}\.\d{2}\.\d{4}/);if(dm)d=parseExcelDate(dm[0]);}
+        if(!d)return;
+
+        const name=cols.assetCol>-1?String(r[cols.assetCol]||'').trim():'';
+        const dealNo=(String(cols.dealCol>-1?r[cols.dealCol]||'':'').match(/\d+/)||[])[0]||'';
+        out.push({row:i,dealNo,dateObj:d,isin,name,qty:qtyRaw,price,sum,fee,currency});
+        stats.parsed++;
+      });
+      lastParseStats.trades=stats;
+      return out;
+    }
+
+    // Словарь псевдонимов эмитентов: только случаи без ISIN со скачущими формулировками брокера
+    // (склонения, сокращения). Ключи — нижний регистр; 'isin:XXX' — привязка по ISIN облигации.
+    // Неизвестный эмитент проходит через структурную чистку и остаётся с читаемым именем.
+    const ISSUER_ALIASES={
+      'минфин россии':'Минфин','минфин рф':'Минфин','минфин':'Минфин',
+      'республика казахстан':'Республика Казахстан','республики казахстан':'Республика Казахстан','казахстан':'Республика Казахстан',
+      'правительство москвы':'Правительство Москвы','правительства москвы':'Правительство Москвы','обл правительство москвы':'Правительство Москвы','москвы':'Правительство Москвы','облигации правительства москвы':'Правительство Москвы',
+      'корпоративный центр икс 5':'ИКС 5','икс 5':'ИКС 5','x5':'ИКС 5'
+    };
+
+    // Слой 1 — структурная чистка имени эмитента: кавычки, оргформы, рег.номера,
+    // хвосты брокерских комментариев. Работает для любого эмитента.
+    // Важно: \b в JS не знает кириллицы, поэтому границы слов — через (?:^|\s) и (?=\s|$).
+    function cleanIssuerName(s){
+      s=String(s||'').replace(/\s+/g,' ').trim();
+      s=s.replace(/(?:погашение\s+)?купон[а-яё]*\s+[A-Z0-9][A-Z0-9-]*/i,' ');     // «погашение купона RU26074MOS0»
+      s=s.replace(/\([^)]*\)/g,' ');                                               // скобки: рег.номера, пояснения
+      s=s.replace(/[«»"]/g,' ');
+      s=s.replace(/(?:^|\s)дата\s+фиксации\s+реестра.*$/i,' ');                    // хвост компенсаций
+      s=s.replace(/(?:^|\s)д\.ф\.?\s*[\d.]*.*$/i,' ');                             // «д.ф.24.11.21.»
+      s=s.replace(/(?:^|\s)серии\s+\S+.*$/i,' ');                                  // «серии 002P-01»
+      s=s.replace(/\s+в\s+лице\s+.*$/i,'');                                        // «… в лице Деп. фин. г. Москвы»
+      s=s.replace(/\s+им\s*$/i,'');                                                // обрезанное «им. В.Д. Шашина»
+      s=s.replace(/^ЗА\s+ПИФ\s+/i,'');                                             // «ЗА ПИФ …»
+      s=s.replace(/\s+паи$/i,'');                                                  // «… паи»
+      s=s.replace(/^Обл\.?\s+/,'');                                                // «Обл. Правительство…»
+      s=s.replace(/Прав-во/g,'Правительство');                                     // разворачиваем сокращение
+      s=s.replace(/Прав\./g,'Правительство');                                      // «Обл. Прав. Москвы»
+      s=s.replace(/\s*\([^)]*$/,'');                                               // незакрытая скобка от обрезки
+      s=s.replace(/(?:^|\s)(?:мкпао|пао|оао|зао|ао|ак|нк|лк)(?=\s|$)/gi,' ');      // оргформы и «нефтяная/лизинговая компания»
+      s=s.replace(/(?:^|\s)(?:бпиф|пиф|зпиф|инвт)(?=\s|$)/gi,' ');
+      s=s.replace(/\s+/g,' ').replace(/^[\s\-–,.]+|[\s\-–,.]+$/g,'').trim();
+      return s;
+    }
+
+    // Имя актива из комментария сделочной строки: «c Транснефть ПАО ап»,
+    // «по сделке с Сбербанк России ПАО ао» → «Транснефть ап», «Сбербанк России»
+    function assetFromDealComment(comment){
+      let s=String(comment||'').replace(/\s+/g,' ').trim();
+      s=s.replace(/^(?:по\s+сделке\s+)?[сc]\s+/i,'');   // ведущее «c » (латинская или кириллическая)
+      s=cleanIssuerName(s);
+      return s;
+    }
+
+    // Канонизация эмитента выплаты: ISIN → позиция → тикер из компенсаций (IRAO_4V, TATN3) →
+    // структурная чистка → словарь псевдонимов. positionsByIsin: { isin: {name, ticker} }.
+    // rawFallback — текст операции, если имя извлечь не удалось.
+    function canonicalIssuer(rawName, isin, positionsByIsin, rawFallback){
+      let s0=String(rawName||'').replace(/\s+/g,' ').trim();
+      if(!s0||s0==='—') s0=String(rawFallback||'').replace(/\s+/g,' ').trim();
+      const m=s0.match(/[A-Z]{2}[A-Z0-9]{9}\d/);
+      const effIsin=(isin||(m?m[0]:'')||'').toUpperCase();
+      // Слой 2/3: ISIN из купона или тикер из компенсации → имя из позиций пользователя
+      if(effIsin&&positionsByIsin&&positionsByIsin[effIsin]) return positionsByIsin[effIsin].name;
+      const tk=s0.match(/^([A-Z]{2,6}[0-9]?)(?:[-_][A-Z0-9]+)?(?![A-Z0-9])/);
+      if(tk&&positionsByIsin){
+        const base=tk[1].replace(/[0-9]$/,'');                                      // TATN3 → TATN
+        for(const k in positionsByIsin){
+          const t=positionsByIsin[k].ticker;
+          if(t&&(t===tk[1]||t===base)) return positionsByIsin[k].name;
+        }
+      }
+      // Слой 1 + 4: структурная чистка и словарь
+      let s=cleanIssuerName(s0);
+      if(!s){ const pm=s0.match(/\(([^)]+)\)/); if(pm) s=cleanIssuerName(pm[1]); }   // имя внутри скобок купона
+      if(!s) s=s0.replace(/^(перевод|ндфл[^:]*):\s*/i,'').substring(0,40);
+      const key=s.toLowerCase();
+      if(ISSUER_ALIASES[key]) return ISSUER_ALIASES[key];
+      if(effIsin&&ISSUER_ALIASES['isin:'+effIsin]) return ISSUER_ALIASES['isin:'+effIsin];
+      return s;
+    }
+
+    // Средневзвешенная себестоимость по сделкам: покупки наращивают стоимость (включая комиссию),
+    // продажи списывают по средней. Закрытые позиции дают реализованный результат.
+    // Продажа без предшествующей покупки (конвертация/зачисление вне отчёта) списывает что есть.
+    function buildTradeLedger(trades){
+      const byIsin={};
+      trades.slice().sort((a,b)=>a.dateObj-b.dateObj).forEach(t=>{
+        const k=t.isin||('n:'+t.name);
+        if(!byIsin[k])byIsin[k]={isin:t.isin,name:t.name,qty:0,cost:0,fees:0,realized:0,sellProceeds:0,soldQty:0,buys:0,sells:0};
+        const L=byIsin[k];
+        if(t.qty>0){
+          L.qty+=t.qty; L.cost+=t.sum+(t.fee||0); L.fees+=(t.fee||0); L.buys++;
+        }else if(t.qty<0){
+          const wanted=Math.abs(t.qty);
+          const sellQty=Math.min(wanted,L.qty);
+          const avg=L.qty>0?L.cost/L.qty:0;
+          const basis=avg*sellQty;
+          const proceeds=t.sum-(t.fee||0);
+          L.qty-=sellQty; L.cost-=basis;
+          if(L.qty<1e-9){L.qty=0;L.cost=Math.max(0,L.cost);}
+          L.fees+=(t.fee||0);
+          L.realized+=proceeds-basis;
+          L.sellProceeds+=proceeds;
+          L.soldQty+=wanted; L.sells++;
+        }
+      });
+      Object.values(byIsin).forEach(L=>{L.avg=L.qty>0?L.cost/L.qty:0;});
+      return byIsin;
+    }
 
     function parseExcelDate(v) {
       if (v instanceof Date && !isNaN(v)) return new Date(v);
@@ -517,7 +748,7 @@
     }
     function extractAssetFromComment(comment){
       const c=String(comment||'').replace(/\s+/g,' ').trim();
-      let m=c.match(/(?:по акциям|по облигациям|облигации|акциям)\s+(.+?)(?:\s*\(|\.|$)/i); if(m) return m[1].trim();
+      let m=c.match(/(?:по акциям|акциям|облигации|АО|ПАО|гдр)\s+([^.\(\)]+)/i); if(m) return m[1].trim();
       m=c.match(/с\s+(.+?)(?:$|\s*\()/i); return m?m[1].trim():'';
     }
     function normalizeName(v){return String(v||'').toLowerCase().replace(/["«»'().,\-]/g,' ').replace(/\b(пао|ао|адр|гдр|паи|им|орд|пф)\b/g,' ').replace(/\s+/g,' ').trim();}
@@ -526,157 +757,94 @@
       const a=normalizeName(pay.asset), b=normalizeName(p.name); if(!a||!b) return false;
       const aliases={IRAO:['интер рао'],X5:['корпоративный центр икс 5','пao корпоративный центр икс 5','x5'],LKOH:['лукойл'],TATN:['татнефть'],SBER:['сбербанк'],TRNFP:['транснефть'],TCBR:['кибербезопасность'],TBIO:['тинькофф биотех','биотех'],AGRO:['русагро','ros agro']};
       const ticker=KNOWN_TICKERS[p.isin]; if(ticker && aliases[ticker]?.some(x=>a.includes(normalizeName(x)))) return true;
+      const cb=normalizeName(cleanIssuerName(p.name)); if(cb&&(a.includes(cb)||cb.includes(a))) return true;
       return a.includes(b)||b.includes(a);
     }
-    function buildTransactionsFromWorkbook(wb){
+    function buildTransactionsFromWorkbook(wb, tradesArg){
       const out=[];
       const cashName=wb.SheetNames.find(n=>n.toLowerCase().includes('движение'));
       if(cashName){
         const rows=XLSX.utils.sheet_to_json(wb.Sheets[cashName],{header:1,defval:null});
-
-        // FIXED v2: динамический поиск колонок «Приход»/«Расход» по шапке листа
-        let colIn=-1,colOut=-1,headerRow=-1;
-        for(let i=0;i<Math.min(rows.length,8);i++){
-          const r=rows[i]||[];let ci=-1,co=-1;
-          r.forEach((c,idx)=>{
-            const s=String(c||'').toLowerCase().trim();
-            if(!s)return;
-            if(ci<0&&/приход/.test(s))ci=idx;
-            if(co<0&&/расход/.test(s))co=idx;
-          });
-          if(ci>-1&&co>-1&&ci!==co){colIn=ci;colOut=co;headerRow=i;break;}
-        }
+        const cols=findCashColumns(rows);
+        const stats={rows:0,parsed:0,noAmount:0,currency:0};
+        const depositRe=/(ввод|пополнение|зачисление|внесение|приход|из\s+(?:ао\s*["«']?\s*)?альфа)/i;
+        const withdrawalRe=/(вывод|списание\s+по\s+поручению|возврат\s+средств|на\s+банковский\s+счет|в\s+(?:ао\s*["«']?\s*)?альфа-банк|списание\s+на)/i;
 
         rows.forEach((r,i)=>{
           if(!r||r.length<5)return;
-          if(headerRow>-1&&i<=headerRow)return;
-          const text=r.map(c=>String(c||'').toLowerCase()).join(' ');
-          if(/репо/.test(text))return;
+          if(cols.headerRow>-1&&i<=cols.headerRow)return; // шапка; подшапка отсеется ниже (нет операции)
+          const opName=cols.opCol>-1?String(r[cols.opCol]||''):'';
+          const comment=cols.commentCol>-1?String(r[cols.commentCol]||''):'';
+          const hay=(opName+' '+comment).toLowerCase();
+          if(!hay.trim())return; // итоговые и служебные строки без операции
+          const rowText=r.map(c=>String(c||'')).join(' ').toLowerCase();
+          if(/репо/.test(rowText))return;
+          stats.rows++;
 
+          // Дата: сперва именованная колонка «Дата», затем первая дата в строке
           let d=null;
-          r.forEach(c=>{
-            if(c instanceof Date&&!isNaN(c))d=c;
-            else if(/\d{2}\.\d{2}\.\d{4}/.test(String(c))){
-              const m=String(c).match(/(\d{2})\.(\d{2})\.(\d{4})/);
-              if(m)d=new Date(`${m[3]}-${m[2]}-${m[1]}`);
-            }
-          });
+          if(cols.dateCol>-1&&r[cols.dateCol] instanceof Date&&!isNaN(r[cols.dateCol]))d=r[cols.dateCol];
+          if(!d){r.forEach(c=>{if(!d&&c instanceof Date&&!isNaN(c))d=c;});}
+          if(!d){const dm=(opName+' '+comment).match(/\d{2}\.\d{2}\.\d{4}/);if(dm)d=parseExcelDate(dm[0]);}
           if(!d)return;
 
-          // FIXED v2: сумма и направление берутся из колонок Приход/Расход
-          let amount=0,dir=0; // 1 = приход, -1 = расход
-          if(colIn>-1){
-            const vin=parseAmount(r[colIn]),vout=parseAmount(r[colOut]);
-            if(vin>0){amount=vin;dir=1;}
-            else if(vout>0){amount=vout;dir=-1;}
+          // Сумма со знаком: формат А (валютная колонка RUB/USD/EUR) → формат Б (Приход/Расход) → эвристика
+          let amount=0,currency='RUB',dirKnown=false;
+          if(cols.rubCol>-1||cols.usdCol>-1||cols.eurCol>-1){
+            const rub=cols.rubCol>-1?parseAmount(r[cols.rubCol]):0;
+            const usd=cols.usdCol>-1?parseAmount(r[cols.usdCol]):0;
+            const eur=cols.eurCol>-1?parseAmount(r[cols.eurCol]):0;
+            if(rub!==0)amount=rub;
+            else if(usd!==0){amount=usd;currency='USD';}
+            else if(eur!==0){amount=eur;currency='EUR';}
+          }
+          if(amount===0&&cols.colIn>-1&&cols.colOut>-1&&cols.colIn!==cols.colOut){
+            const vin=parseAmount(r[cols.colIn]),vout=parseAmount(r[cols.colOut]);
+            if(vin>0){amount=vin;dirKnown=true;}
+            else if(vout>0){amount=-vout;dirKnown=true;}
           }
           if(amount===0){
-            for(let j=4;j<r.length;j++){
-              const val=parseAmount(r[j]);
-              if(val!==0){amount=val;break;}
-            }
+            for(let j=4;j<r.length;j++){const val=parseAmount(r[j]);if(val!==0){amount=val;break;}}
           }
-          if(amount===0)return;
+          if(amount===0){stats.noAmount++;return;} // строки без суммы («Списание по поручению» без валютной колонки)
 
-          const opStr=r.filter(c=>typeof c==='string'&&c.length>3&&!c.match(/\d{2}\.\d{2}\.\d{4}/)).join(' ').replace(/\s+/g,' ').trim();
+          // Классификация. Налог — по имени операции (чтобы «НДФЛ с дивидендов» не стал дивидендом),
+          // комиссии — с учётом знака (возврат комиссии приходит плюсом)
+          const isTax=/(ндфл|налог)/i.test(opName);
+          const isDiv=!isTax&&/дивиденд/i.test(hay);
+          const isCoupon=!isTax&&/купон/i.test(hay);
+          const isFee=!isDiv&&!isCoupon&&/комисси/i.test(hay);
 
-          // FIXED v2: приоритет — сначала исключаем выплаты/налоги/комиссии
-          const isDiv=/(дивиденд|компенсация)/i.test(text);
-          const isCoupon=/(купон)/i.test(text);
-          const isTax=/(ндфл|налог)/i.test(text);
-          const isFee=/(комисси)/i.test(text);
+          let type='other',label='Прочее',asset=extractAssetFromComment(comment);
+          const isin=(comment.match(/[A-Z]{2}[A-Z0-9]{9}\d/)||[])[0]||'';
+          let amt=amount;
 
-          // FIXED v2: маркеры пополнений с учётом кавычек и формулировок Альфы
-          const depositRe=/(ввод|пополнение|зачисление|внесение|приход|из\s+(?:ао\s*["«']?\s*)?альфа)/i;
-          const withdrawalRe=/(вывод|возврат|на\s+банковский\s+счет|в\s+(?:ао\s*["«']?\s*)?альфа-банк|списание\s+на)/i;
-          let isDeposit=false,isWithdrawal=false;
-          if(!isDiv&&!isCoupon&&!isTax&&!isFee){
-            if(dir===1)isDeposit=true;              // всё, что пришло и не выплата — пополнение
-            else if(dir===-1)isWithdrawal=true;     // всё, что ушло и не налог/комиссия — вывод
-            else if(depositRe.test(text))isDeposit=true;
-            else if(withdrawalRe.test(text))isWithdrawal=true;
-          }
+          if(isTax){type='tax';label='Налог';asset=/дивиденд/i.test(comment)?'НДФЛ с дивидендов':(asset||'НДФЛ');amt=-Math.abs(amount);}
+          else if(isDiv){type='dividend';label='Дивиденд';amt=Math.abs(amount);}
+          else if(isCoupon){type='coupon';label='Купон';amt=Math.abs(amount);}
+          else if(isFee){type='commission';label=amount>0?'Возврат комиссии':'Комиссия';asset=assetFromDealComment(comment)||asset;}
+          else if(/расчеты по сделке/i.test(opName)){type='settlement';label='Расчёт по сделке';asset=assetFromDealComment(comment)||comment.substring(0,60);}
+          else if(/нкд по сделке/i.test(opName)){type='settlement';label='НКД по сделке';asset=assetFromDealComment(comment)||comment.substring(0,60);}
+          else if(depositRe.test(hay)){type='deposit';label='Пополнение';asset='Денежные средства';amt=Math.abs(amount);}
+          else if(withdrawalRe.test(hay)){type='withdrawal';label='Вывод';asset='Денежные средства';amt=-Math.abs(amount);}
+          else if(dirKnown&&amount>0){type='deposit';label='Пополнение';asset='Денежные средства';}
+          else if(dirKnown&&amount<0){type='withdrawal';label='Вывод';asset='Денежные средства';}
 
-          let type='other',label='Прочее',sign=1;
-          let asset=extractAssetFromComment(opStr);
-
-          if(isDeposit){type='deposit';label='Пополнение';sign=1;asset='Денежные средства';}
-          else if(isWithdrawal){type='withdrawal';label='Вывод';sign=-1;asset='Денежные средства';}
-          else if(isDiv){type='dividend';label='Дивиденд';sign=1;}
-          else if(isCoupon){type='coupon';label='Купон';sign=1;}
-          else if(isTax){type='tax';label='Налог';sign=-1;asset=asset||'Налог';}
-          else if(isFee){type='commission';label='Комиссия';sign=-1;asset=asset||'Брокерская комиссия';}
-          else{sign=/(списан|удержан|вывод|минус)/i.test(text)?-1:1;}
-
-          out.push({dateObj:d,type,label,asset:asset||'—',amount:Math.abs(amount)*sign,qty:0,price:0,comment:opStr.substring(0,150),source:'cash',row:i});
+          const tax=(type==='dividend'||type==='coupon')?parseTaxFromComment(comment):0;
+          if(currency!=='RUB')stats.currency++;
+          stats.parsed++;
+          out.push({dateObj:d,type,label,asset:asset||'—',isin,amount:amt,currency,qty:0,price:0,tax,comment:(opName+(comment?': '+comment:'')).replace(/\s+/g,' ').substring(0,180),source:'cash',row:i});
         });
+        lastParseStats.cash=stats;
       }
 
-      const tradesName=wb.SheetNames.find(n=>n.toLowerCase().includes('сделк')||n.toLowerCase().includes('завершенные'));
-      if(tradesName){
-        XLSX.utils.sheet_to_json(wb.Sheets[tradesName],{header:1,defval:null}).forEach((r,i)=>{
-          if(!r||r.length<5)return;
-          const text=r.map(c=>String(c||'').toLowerCase()).join(' ');
-          if(/репо/.test(text))return;
-
-          let d=null;
-          r.forEach(c=>{
-            if(c instanceof Date&&!isNaN(c))d=c;
-            else if(/\d{2}\.\d{2}\.\d{4}/.test(String(c))){
-              const m=String(c).match(/(\d{2})\.(\d{2})\.(\d{4})/);
-              if(m)d=new Date(`${m[3]}-${m[2]}-${m[1]}`);
-            }
-          });
-          if(!d)return;
-
-          let isin='',isinIdx=-1;
-          r.forEach((c,idx)=>{
-            const m=String(c||'').trim().match(/\b(RU[A-Z0-9]{10}|US[A-Z0-9]{10})\b/);
-            if(m){isin=m[1];isinIdx=idx;}
-          });
-
-          const nums=[];
-          r.forEach((c,idx)=>{
-            if(idx>(isinIdx>-1?isinIdx:5)){
-               const v=parseAmount(c);
-               if(v!==0&&typeof c!=='boolean'&&!String(c).match(/\d{2}\.\d{2}\.\d{4}/)){
-                 nums.push(v);
-               }
-            }
-          });
-
-          if(nums.length<2)return;
-
-          let qty=nums[0];
-          let buy=text.includes('покупка');
-          let sell=text.includes('продажа');
-
-          if(!buy&&!sell){
-            buy=qty>0;
-            sell=qty<0;
-          }
-          qty=Math.abs(qty);
-          let price=Math.abs(nums[1]);
-          let val=nums.length>=3?Math.abs(nums[2]):qty*price;
-
-          // FIXED v2: комиссии по сделкам ловим и при 4 числовых колонках
-          let fee=0;
-          if(nums.length>=4){
-             for(let k=3;k<nums.length;k++){
-                 if(Math.abs(nums[k])<val*0.1)fee+=Math.abs(nums[k]);
-             }
-          }
-
-          let possibleNames=r.filter(c=>typeof c==='string'&&c.length>2&&c!==isin&&!c.match(/\d{2}\.\d{2}\.\d{4}/)&&!c.toLowerCase().includes('покупка')&&!c.toLowerCase().includes('продажа'));
-          let asset=possibleNames.length>0?possibleNames[0].trim().replace(/\s+/g,' '):isin;
-
-          out.push({dateObj:d,type:buy?'buy':'sell',label:buy?'Покупка':'Продажа',asset,isin,amount:buy?-val:val,qty,price,comment:'Сделка '+(isin||asset),source:'trade',row:i});
-
-          if(fee>0){
-            out.push({dateObj:d,type:'commission',label:'Комиссия',asset,isin,amount:-fee,qty:0,price:0,comment:'Комиссия по сделке',source:'trade',row:i});
-          }
-        });
-      }
+      // Сделки — из именованных колонок листа «Завершенные сделки»: направление по знаку количества,
+      // суммы и комиссии — из своих колонок (комиссии по сделкам в журнал не дублируем — они уже
+      // приходят строками «Комиссия по сделке» из Движения ДС)
+      (tradesArg || parseTradesSheet(wb)).forEach(tr=>{
+        const buy=tr.qty>0;
+        out.push({dateObj:tr.dateObj,type:buy?'buy':'sell',label:buy?'Покупка':'Продажа',asset:tr.name||tr.isin,isin:tr.isin,dealNo:tr.dealNo,amount:buy?-tr.sum:tr.sum,qty:Math.abs(tr.qty),price:tr.price,fee:tr.fee,currency:tr.currency,comment:(buy?'Покупка':'Продажа')+' '+Math.abs(tr.qty)+' × '+tr.price+(tr.currency!=='RUB'?' '+tr.currency:'')+' — сделка '+(tr.dealNo||tr.isin),source:'trade',row:tr.row});
+      });
 
       const ntName=wb.SheetNames.find(n=>n.toLowerCase().includes('неторговые'));
       if(ntName){
@@ -706,10 +874,11 @@
 
       return out.sort((a,b)=>b.dateObj-a.dateObj);
     }
+    // ===== PARSING CORE (конец) =====
     function renderReinvest(){
       const divs=(state.payments||[]).filter(p=>p.type==='dividend');
       const total=divs.reduce((s,p)=>s+(p.netAmount||0),0);
-      const groups=[]; (state.positions||[]).forEach(p=>{const div=divs.filter(x=>paymentMatchesPosition(x,p)).reduce((s,x)=>s+(x.netAmount||0),0);const t=KNOWN_TICKERS[p.isin],m=state.moexData[p.isin]||(t?state.moexData[t]:null),price=m?.price||p.price||0;if(div>0||price>0) groups.push({p,div,price,shares:div>0&&price>0?div/price:0});});
+      const groups=[]; (state.positions||[]).forEach(p=>{const div=divs.filter(x=>paymentMatchesPosition(x,p)).reduce((s,x)=>s+(x.netAmount||0),0);const m=getQuote(p.isin),price=m?.price||p.price||0;if(div>0||price>0) groups.push({p,div,price,shares:div>0&&price>0?div/price:0});});
       const eq=groups.reduce((s,g)=>s+g.shares,0);
       const rt=document.getElementById('reinvestTotalEl'), rs=document.getElementById('reinvestSharesEl'), rv=document.getElementById('reinvestValueEl');
       if(rt) rt.innerText=formatCurrency(total); if(rs) rs.innerText=eq>0?eq.toFixed(2)+' шт. экв.':'—'; if(rv) rv.innerText=total>0?formatCurrency(total):'—';
@@ -731,8 +900,7 @@
 
       const totalBuy = state.positions.reduce((s, p) => s + (p.buyCost || p.alfaValue || 0), 0);
       const portVal = state.positions.reduce((s, p) => {
-        const t = KNOWN_TICKERS[p.isin];
-        const m = state.moexData[p.isin] || (t ? state.moexData[t] : null);
+        const m = getQuote(p.isin);
         return s + (m && m.price > 0 ? p.qty * m.price : (p.alfaValue || p.buyCost || 0));
       }, 0);
 
@@ -760,11 +928,11 @@
       const portVal = getPortfolioValueLocal();
       const ltmCut = new Date(); ltmCut.setFullYear(ltmCut.getFullYear()-1);
       const rows = state.positions.map(p => {
-        const t=KNOWN_TICKERS[p.isin]; const m=state.moexData[p.isin] || (t ? state.moexData[t] : null);
+        const m = getQuote(p.isin);
         const price=m?.price || p.price || 0; const val=m?.price>0 ? p.qty*m.price : (p.alfaValue||p.buyCost||0);
         const div=(state.payments||[]).filter(x=>x.dateObj>=ltmCut && paymentMatchesPosition(x,p)).reduce((a,x)=>a+(x.netAmount||0),0);
         const cost=(p.avgBuyPrice||0)*p.qty; const yoc=cost>0 ? div/cost*100 : 0;
-        const share=portVal>0 ? val/portVal*100 : 0; const ticker=m?.secid || t || p.isin.substring(0,6);
+        const share=portVal>0 ? val/portVal*100 : 0; const ticker=m?.secid || KNOWN_TICKERS[p.isin] || p.isin.substring(0,6);
         return {p,ticker,value:val,share,div,yoc,price,cost};
       });
       const key=state.sortKey; const dir=state.sortDir==='asc'?1:-1;
@@ -790,8 +958,7 @@
 
     function getPortfolioValueLocal() {
       return state.positions.reduce((s,p) => {
-        const t = KNOWN_TICKERS[p.isin];
-        const m = state.moexData[p.isin] || (t ? state.moexData[t] : null);
+        const m = getQuote(p.isin);
         return s + (m && m.price > 0 ? p.qty * m.price : (p.alfaValue || p.buyCost || 0));
       }, 0);
     }
@@ -866,16 +1033,15 @@
       setText('depositsEl',formatCurrency(deposits));
       setText('withdrawalsEl',formatCurrency(withdrawals));
       setText('cashDivsEl',formatCurrency(totalDiv));
-      const tradeFees=(state.transactions||[]).filter(x=>x.type==='commission'&&x.source==='trade').reduce((s,x)=>s+Math.abs(x.amount||0),0);
-      const cashFees=(state.transactions||[]).filter(x=>x.type==='commission'&&x.source==='cash').reduce((s,x)=>s+Math.abs(x.amount||0),0);
-      // FIXED v2: суммируем комиссии по сделкам И комиссии за обслуживание
-      const fees=tradeFees+cashFees;
+      // Комиссии — один источник: строки «Комиссия» из Движения ДС (покрывают и комиссии по сделкам,
+      // и обслуживание), за вычетом возвратов; комиссии из листа сделок не прибавляем — это дубли
+      const fees=-(state.transactions||[]).filter(x=>x.type==='commission'&&x.source==='cash').reduce((s,x)=>s+(x.amount||0),0);
       setText('cashFeesEl',formatCurrency(fees));
     }
 
 
     function renderSectors(){
-      const map={'RU000A0JPNM1':'Энергетика','RU000A108X38':'Ритейл','RU0009024277':'Нефть и газ','RU0009033591':'Нефть и газ','RU0009029540':'Банки','RU0009091573':'Нефть и газ / инфраструктура','RU000A100Q43':'Фонды / ETF','RU000A100HQ5':'Фонды / ETF','RU000A102EK1':'Биотехнологии','US7496552057':'Агробизнес','RU000A1071D5':'Биотехнологии','RU000A103VN7':'IT / кибербезопасность'}; const by={}; state.positions.forEach(p=>{const t=KNOWN_TICKERS[p.isin],m=state.moexData[p.isin]||(t?state.moexData[t]:null),v=m?.price>0?p.qty*m.price:(p.alfaValue||p.buyCost||0),sec=map[p.isin]||'Прочее';by[sec]=(by[sec]||0)+v;}); const total=Object.values(by).reduce((a,b)=>a+b,0); const body=document.getElementById('sectorBody'); if(body) body.innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td class="px-3 py-2 text-white">${escapeHtml(k)}</td><td class="px-3 py-2 text-right">${formatCurrency(v)}</td><td class="px-3 py-2 text-right">${total?(v/total*100).toFixed(1):'0.0'}%</td></tr>`).join(''); if(window.Chart&&document.getElementById('sectorChart')){if(state.charts.sector)state.charts.sector.destroy();state.charts.sector=new Chart(document.getElementById('sectorChart'),{type:'doughnut',data:{labels:Object.keys(by),datasets:[{data:Object.values(by),backgroundColor:['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#64748b','#ec4899']} ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',boxWidth:10,font:{size:10}}}}}});}
+      const map={'RU000A0JPNM1':'Энергетика','RU000A108X38':'Ритейл','RU0009024277':'Нефть и газ','RU0009033591':'Нефть и газ','RU0009029540':'Банки','RU0009091573':'Нефть и газ / инфраструктура','RU000A100Q43':'Фонды / ETF','RU000A100HQ5':'Фонды / ETF','RU000A102EK1':'Биотехнологии','US7496552057':'Агробизнес','RU000A1071D5':'Биотехнологии','RU000A103VN7':'IT / кибербезопасность'}; const by={}; state.positions.forEach(p=>{const m=getQuote(p.isin),v=m?.price>0?p.qty*m.price:(p.alfaValue||p.buyCost||0),sec=map[p.isin]||'Прочее';by[sec]=(by[sec]||0)+v;}); const total=Object.values(by).reduce((a,b)=>a+b,0); const body=document.getElementById('sectorBody'); if(body) body.innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td class="px-3 py-2 text-white">${escapeHtml(k)}</td><td class="px-3 py-2 text-right">${formatCurrency(v)}</td><td class="px-3 py-2 text-right">${total?(v/total*100).toFixed(1):'0.0'}%</td></tr>`).join(''); if(window.Chart&&document.getElementById('sectorChart')){if(state.charts.sector)state.charts.sector.destroy();state.charts.sector=new Chart(document.getElementById('sectorChart'),{type:'doughnut',data:{labels:Object.keys(by),datasets:[{data:Object.values(by),backgroundColor:['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#64748b','#ec4899']} ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',boxWidth:10,font:{size:10}}}}}});}
     }
     function renderForecast(){
       const body=document.getElementById('forecastBody'); if(!body)return; const divs=state.payments.filter(p=>p.type==='dividend'); if(!divs.length){body.innerHTML='<tr><td colspan="3" class="px-3 py-4 text-slate-500">Недостаточно истории</td></tr>';return;} const cut=new Date();cut.setFullYear(cut.getFullYear()-1); const ltm=divs.filter(p=>p.dateObj>=cut); const byMonth=new Array(12).fill(0);ltm.forEach(p=>byMonth[p.dateObj.getMonth()]+=p.netAmount||0);const total=byMonth.reduce((a,b)=>a+b,0);const now=new Date();const months=[];for(let i=1;i<=12;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1);months.push({d,v:total*(byMonth[d.getMonth()]/(total||1))});} const forecast=months.map(x=>x.v),sum=forecast.reduce((a,b)=>a+b,0);document.getElementById('forwardYieldEl').innerText=getPortfolioValueLocal()>0?`Forward Yield ≈ ${(sum/getPortfolioValueLocal()*100).toFixed(2)}%`: '—';body.innerHTML=months.map(x=>`<tr><td class="px-3 py-2 text-slate-300">${x.d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</td><td class="px-3 py-2 text-right text-emerald-400">${formatCurrency(x.v)}</td><td class="px-3 py-2 text-right text-slate-400">${sum?(x.v/sum*100).toFixed(1):'0.0'}%</td></tr>`).join('');if(window.Chart&&document.getElementById('forecastChart')){if(state.charts.forecast)state.charts.forecast.destroy();state.charts.forecast=new Chart(document.getElementById('forecastChart'),{type:'bar',data:{labels:months.map(x=>x.d.toLocaleDateString('ru-RU',{month:'short'})),datasets:[{data:forecast,backgroundColor:'#10b981',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#94a3b8'}},y:{ticks:{color:'#94a3b8'}}}}});}}
@@ -888,15 +1054,7 @@
         return true;
       });
 
-      const depositsByYear = {};
-      state.rawCashFlow.forEach(cf => {
-        const y = cf.dateObj.getFullYear();
-        if (cf.type === 'deposit') depositsByYear[y] = (depositsByYear[y] || 0) + cf.amount;
-        if (cf.type === 'withdrawal') depositsByYear[y] = (depositsByYear[y] || 0) - cf.amount;
-      });
-
       const yearsSet = new Set();
-      Object.keys(depositsByYear).forEach(y => yearsSet.add(Number(y)));
       state.payments.forEach(p => yearsSet.add(p.dateObj.getFullYear()));
       const allCapitalYears = Array.from(yearsSet).sort((a,b) => a - b);
 
@@ -982,40 +1140,85 @@
       });
     }
 
+    function renderRealized(){
+      const rows=Object.values(state.ledger||{}).filter(L=>L.sells>0).sort((a,b)=>b.realized-a.realized);
+      const total=rows.reduce((s,L)=>s+L.realized,0);
+      const el=document.getElementById('realizedTotalEl');
+      if(el){el.innerText=formatCurrency(total);el.className='text-lg font-bold mt-1 '+(total>=0?'text-emerald-400':'text-red-400');}
+      const body=document.getElementById('realizedBody'); if(!body)return;
+      body.innerHTML=rows.length?rows.map(L=>{
+        const basis=L.sellProceeds-L.realized;
+        return `<tr class="hover:bg-slate-800/40">
+          <td class="px-5 py-3 text-white">${escapeHtml(L.name||L.isin||'—')}<div class="text-[10px] text-slate-500 font-sans">${escapeHtml(L.isin||'')}</div></td>
+          <td class="px-5 py-3 text-right">${L.soldQty.toLocaleString('ru-RU')}</td>
+          <td class="px-5 py-3 text-right">${formatCurrency(L.sellProceeds)}</td>
+          <td class="px-5 py-3 text-right text-slate-400">${formatCurrency(basis)}</td>
+          <td class="px-5 py-3 text-right font-bold ${L.realized>=0?'text-emerald-400':'text-red-400'}">${L.realized>=0?'+':''}${formatCurrency(L.realized)}</td>
+          <td class="px-5 py-3 text-right text-slate-400">${L.qty.toLocaleString('ru-RU')}</td>
+        </tr>`;}).join(''):'<tr><td colspan="6" class="px-5 py-6 text-center text-slate-500">Продаж в отчёте нет</td></tr>';
+    }
+
+    function renderAll(){
+      [['renderMetrics',renderMetrics],['renderPortfolio',renderPortfolio],['renderCharts',renderCharts],['renderForecast',renderForecast],['renderReinvest',renderReinvest],['renderSectors',renderSectors],['renderJournal',renderJournal],['renderRealized',renderRealized],['renderTaxes',renderTaxes],['renderQuality',renderQuality]].forEach(([n,f])=>{try{f();}catch(e){console.warn(n,e);}});
+    }
+
+    // Налоги по годам: удержанный при выплате (из комментариев) + отдельные списания НДФЛ
+    function renderTaxes(){
+      const byYear={};
+      (state.payments||[]).forEach(p=>{const y=p.dateObj.getFullYear();byYear[y]=byYear[y]||{src:0,ndfl:0};byYear[y].src+=(p.tax||0);});
+      (state.transactions||[]).forEach(t=>{if(t.type==='tax'){const y=t.dateObj.getFullYear();byYear[y]=byYear[y]||{src:0,ndfl:0};byYear[y].ndfl+=Math.abs(t.amount||0);}});
+      const body=document.getElementById('taxesBody'); if(!body)return;
+      const years=Object.keys(byYear).sort();
+      body.innerHTML=years.length?years.map(y=>{const v=byYear[y];const tot=(v.src||0)+(v.ndfl||0);
+        return `<tr class="hover:bg-slate-800/40"><td class="px-5 py-2.5 text-white font-bold">${y}</td><td class="px-5 py-2.5 text-right">${v.src?formatCurrency(v.src):'—'}</td><td class="px-5 py-2.5 text-right">${v.ndfl?formatCurrency(v.ndfl):'—'}</td><td class="px-5 py-2.5 text-right font-bold text-amber-400">${tot?formatCurrency(tot):'—'}</td></tr>`;}).join(''):'<tr><td colspan="4" class="px-5 py-6 text-center text-slate-500">Налогов не найдено</td></tr>';
+    }
+
+    // Панель качества парсинга: что распознано в отчёте
+    function renderQuality(){
+      const el=document.getElementById('qualityBody'); if(!el)return;
+      const s=state.parseStats||{}, cash=s.cash||{}, tr=s.trades||{};
+      const curTx=(state.transactions||[]).filter(t=>t.currency&&t.currency!=='RUB').length;
+      const rows=[
+        ['Строк движения ДС распознано', `${cash.parsed||0} (без суммы пропущено: ${cash.noAmount||0})`],
+        ['Сделок распознано (репо исключено)', `${tr.parsed||0} (репо: ${tr.repo||0})`],
+        ['Позиций в портфеле', String((state.positions||[]).length)],
+        ['Выплат найдено', String((state.payments||[]).length)],
+        ['Валютных операций', curTx?`${curTx} — суммы учтены по номиналу, без конвертации в рубли`:'нет']
+      ];
+      el.innerHTML=rows.map(([k,v])=>`<tr class="hover:bg-slate-800/40"><td class="px-5 py-2.5 text-slate-300">${k}</td><td class="px-5 py-2.5 text-right text-slate-400 font-mono">${v}</td></tr>`).join('');
+    }
+
+    // Общий фильтр журнала (используется рендером и экспортом CSV).
+    // «Все операции» не показывает расчёты по сделкам — это денежное зеркало покупок/продаж,
+    // которое уже отражено в строках Покупка/Продажа/Комиссия; посмотреть их можно явным фильтром.
+    function getFilteredJournal(){
+      const q=(state.searchQuery||'').toLowerCase();
+      return (state.transactions||[]).filter(t=>
+        (state.journalType==='all'?t.type!=='settlement':t.type===state.journalType)&&
+        (state.journalYear==='all'||t.dateObj.getFullYear()===Number(state.journalYear))&&
+        (state.journalCompany==='all'||t.asset===state.journalCompany)&&
+        (!q||`${t.asset} ${t.comment} ${t.label}`.toLowerCase().includes(q)));
+    }
+
+    // Экспорт отфильтрованного журнала в CSV (BOM + «;» для Excel)
+    function exportJournalCsv(){
+      const rows=getFilteredJournal();
+      const esc=v=>{const s=String(v==null?'':v).replace(/"/g,'""');return /[";\n]/.test(s)?'"'+s+'"':s;};
+      const lines=[['Дата','Тип','Актив','Количество','Цена','Сумма','Валюта','Комментарий'].join(';')]
+        .concat(rows.map(t=>[t.dateObj.toLocaleDateString('ru-RU'),t.label,t.asset,t.qty||'',t.price||'',(t.amount||0).toFixed(2),t.currency||'RUB',t.comment].map(esc).join(';')));
+      const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='журнал-операций.csv';a.click();URL.revokeObjectURL(a.href);
+    }
+
     function renderJournal(){
       const companies=Array.from(new Set((state.transactions||[]).map(t=>t.asset).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ru'));
       const sel=document.getElementById('journalCompanySelect'); if(sel){ const old=state.journalCompany; sel.innerHTML='<option value="all">Все компании</option>'+companies.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join(''); sel.value=companies.includes(old)?old:'all'; state.journalCompany=sel.value; }
-      const yearSel=document.getElementById('journalYearSelect'); const yearsJ=Array.from(new Set((state.transactions||[]).map(t=>t.dateObj.getFullYear()))).sort((a,b)=>b-a); if(yearSel){yearSel.innerHTML='<option value="all">Все годы</option>'+yearsJ.map(y=>`<option value="${y}">${y}</option>`).join(''); yearSel.value=yearsJ.map(String).includes(String(state.journalYear))?String(state.journalYear):'all'; state.journalYear=yearSel.value;} const q=(state.searchQuery||'').toLowerCase(); const rows=(state.transactions||[]).filter(t=>(state.journalType==='all'||t.type===state.journalType)&&(state.journalYear==='all'||t.dateObj.getFullYear()===Number(state.journalYear))&&(state.journalCompany==='all'||t.asset===state.journalCompany)&&(!q||`${t.asset} ${t.comment} ${t.label}`.toLowerCase().includes(q)));
+      const yearSel=document.getElementById('journalYearSelect'); const yearsJ=Array.from(new Set((state.transactions||[]).map(t=>t.dateObj.getFullYear()))).sort((a,b)=>b-a); if(yearSel){yearSel.innerHTML='<option value="all">Все годы</option>'+yearsJ.map(y=>`<option value="${y}">${y}</option>`).join(''); yearSel.value=yearsJ.map(String).includes(String(state.journalYear))?String(state.journalYear):'all'; state.journalYear=yearSel.value;} const rows=getFilteredJournal();
       const journalBody=document.getElementById('journalTableBody'); if(!journalBody) return;
       const jc=document.getElementById('journalCountEl'); if(jc) jc.innerText=`Найдено операций: ${rows.length.toLocaleString('ru-RU')}`;
-      journalBody.innerHTML=rows.length ? rows.map(t=>{const cls=t.type==='buy'||t.type==='deposit'||t.type==='dividend'||t.type==='coupon'?'text-emerald-400':t.type==='sell'||t.type==='withdrawal'||t.type==='tax'?'text-red-400':'text-slate-300';return `<tr class="hover:bg-slate-800/40"><td class="px-5 py-3 text-slate-400">${t.dateObj.toLocaleDateString('ru-RU')}</td><td class="px-5 py-3"><span class="${cls} font-medium">${escapeHtml(t.label)}</span></td><td class="px-5 py-3 text-white">${escapeHtml(t.asset||'—')}</td><td class="px-5 py-3 text-right">${t.qty?Number(t.qty).toLocaleString('ru-RU'): '—'}</td><td class="px-5 py-3 text-right">${t.price?formatCurrency(t.price):'—'}</td><td class="px-5 py-3 text-right font-bold ${cls}">${formatCurrency(t.amount)}</td><td class="px-5 py-3 text-slate-500 max-w-md">${escapeHtml(t.comment||'')}</td></tr>`}).join('') : '<tr><td colspan="7" class="px-5 py-8 text-center text-slate-500">По выбранным фильтрам операций нет</td></tr>';
+      journalBody.innerHTML=rows.length ? rows.map(t=>{const cls=t.type==='buy'||t.type==='deposit'||t.type==='dividend'||t.type==='coupon'?'text-emerald-400':t.type==='sell'||t.type==='withdrawal'||t.type==='tax'?'text-red-400':'text-slate-300';return `<tr class="hover:bg-slate-800/40"><td class="px-5 py-3 text-slate-400">${t.dateObj.toLocaleDateString('ru-RU')}</td><td class="px-5 py-3"><span class="${cls} font-medium">${escapeHtml(t.label)}</span></td><td class="px-5 py-3 text-white">${escapeHtml(t.asset||'—')}</td><td class="px-5 py-3 text-right">${t.qty?Number(t.qty).toLocaleString('ru-RU'): '—'}</td><td class="px-5 py-3 text-right">${t.price?formatCurrency(t.price):'—'}</td><td class="px-5 py-3 text-right font-bold ${cls}">${formatCurrency(t.amount)}${t.currency&&t.currency!=='RUB'?' <span class="text-[10px] text-amber-400/80 font-normal">'+t.currency+'</span>':''}</td><td class="px-5 py-3 text-slate-500 max-w-md">${escapeHtml(t.comment||'')}</td></tr>`}).join('') : '<tr><td colspan="7" class="px-5 py-8 text-center text-slate-500">По выбранным фильтрам операций нет</td></tr>';
     }
 
-    function renderPayoutsTable() {
-      const q = state.searchQuery.toLowerCase();
-      const filtered = state.payments.filter(p => {
-        if (state.filter === 'dividend' && p.type !== 'dividend') return false;
-        if (state.filter === 'coupon' && p.type !== 'coupon') return false;
-        if (q && !p.asset.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const tbody = document.getElementById('payoutsTableBody');
-      if (!tbody) return;
-      tbody.innerHTML = filtered.slice().reverse().map(p => `
-        <tr class="hover:bg-slate-800/40 transition-colors">
-          <td class="px-6 py-3 text-slate-400">${p.dateObj.toLocaleDateString('ru-RU')}</td>
-          <td class="px-6 py-3">
-            <span class="px-2 py-0.5 rounded text-[10px] font-medium ${p.type === 'dividend' ? 'bg-blue-900/40 text-blue-300 border border-blue-800/50' : 'bg-yellow-900/40 text-yellow-300 border border-yellow-800/50'}">
-              ${p.typeName}
-            </span>
-          </td>
-          <td class="px-6 py-3 text-white font-medium font-sans">${p.asset}</td>
-          <td class="px-6 py-3 text-right text-emerald-400 font-bold">+${formatCurrency(p.netAmount)}</td>
-          <td class="px-6 py-3 text-right text-slate-400">${p.tax > 0 ? formatCurrency(p.tax) : '—'}</td>
-        </tr>
-      `).join('');
-    }
   </script>
 </body>
 </html>
