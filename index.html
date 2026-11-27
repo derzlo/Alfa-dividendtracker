@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Дивидендный Портфель v1.8 | Альфа-Инвестиции</title>
+<title>Дивидендный Портфель v1.9 | Альфа-Инвестиции</title>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- SheetJS (xlsx) -->
@@ -24,7 +24,7 @@
 <!-- Экран загрузки -->
 <div class="min-h-[80vh] flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-800 rounded-3xl bg-slate-900/40 text-center cursor-pointer hover:border-red-500/50 transition" id="uploadScreen">
 <div class="text-6xl mb-4">📊</div>
-<h1 class="text-3xl font-bold text-white mb-2">Дивидендный Трекер v1.8</h1>
+<h1 class="text-3xl font-bold text-white mb-2">Дивидендный Трекер v1.9</h1>
 <p class="text-slate-400 mb-6 text-sm">Перетащите генеральный брокерский отчёт Альфа-Инвестиций (.xlsx) или выберите файл</p>
 <label class="bg-red-600 hover:bg-red-500 text-white px-6 py-3 rounded-xl cursor-pointer font-semibold transition text-sm shadow-lg mb-8">
         Выбрать файл отчёта
@@ -39,6 +39,9 @@
 <p class="text-slate-400 leading-relaxed">
           Перейдите в раздел <strong class="text-slate-200">«Главный»</strong> → нажмите на своё имя → <strong class="text-slate-200">Действия</strong> → <strong class="text-slate-200">Отчёты</strong> → <strong class="text-slate-200">Заказ документов</strong> → <strong class="text-slate-200">Отчёт</strong> → <strong class="text-slate-200">Брокерский отчёт</strong> (за нужный период).
         </p>
+<p class="text-amber-400/90 leading-relaxed">
+          ⚠️ Важно: конечную дату периода указывайте <strong class="text-amber-300">не позже вчерашнего дня</strong> — за текущий день Альфа формирует пустой отчёт.
+        </p>
 </div>
 <div class="mt-4 hidden" id="restoreBox">
 <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 max-w-lg mx-auto flex items-center justify-between gap-3 cursor-default" onclick="event.stopPropagation()">
@@ -47,11 +50,18 @@
 </div>
 </div>
 <div class="mt-4 text-red-400 text-sm font-medium hidden" id="loadingText">⏳ Обработка отчёта...</div>
+<div class="mt-4 hidden max-w-lg w-full bg-red-950/70 border border-red-500/40 rounded-2xl p-4 text-left text-xs text-red-200 space-y-1.5 cursor-default" id="uploadErrorBox" onclick="event.stopPropagation()">
+  <div class="font-bold text-red-300 flex items-center justify-between gap-2">
+    <span id="uploadErrorTitle">⚠️ Не удалось загрузить отчёт</span>
+    <button type="button" class="text-red-400 hover:text-white px-1 text-sm" id="uploadErrorClose" title="Закрыть">✕</button>
+  </div>
+  <p class="text-red-200/90 leading-relaxed" id="uploadErrorText"></p>
+</div>
 </div>
 <!-- Основной дашборд -->
 <div class="hidden space-y-6" id="dashboardScreen"><div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-xl">
 <div class="flex items-center space-x-3">
-<h1 class="text-xl font-bold text-white">Дивидендный Портфель <span class="text-xs font-normal text-slate-400 ml-2">v1.8</span></h1>
+<h1 class="text-xl font-bold text-white">Дивидендный Портфель <span class="text-xs font-normal text-slate-400 ml-2">v1.9</span></h1>
 <span class="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Альфа-Инвестиции</span>
 </div>
 <div class="flex items-center space-x-3 w-full sm:w-auto">
@@ -114,15 +124,15 @@
 </div>
 </section><section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-lg relative">
-<div class="text-slate-400 text-xs font-medium uppercase tracking-wider">Дивидендная доходность портфеля</div>
+<div class="text-slate-400 text-xs font-medium uppercase tracking-wider">Дивдоходность портфеля (LTM)</div>
 <div class="text-2xl font-bold text-emerald-400 mt-2" id="yieldCurrentEl">—</div>
-<div class="text-xs text-slate-500 mt-2" id="yieldCurrentSubEl">за всё время / текущая стоимость портфеля</div>
+<div class="text-xs text-slate-500 mt-2 leading-relaxed" id="yieldCurrentSubEl">за последние 12 мес. / текущая стоимость</div>
 
 </div>
 <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-lg">
-<div class="text-slate-400 text-xs font-medium uppercase tracking-wider">Доходность на вложенный капитал</div>
+<div class="text-slate-400 text-xs font-medium uppercase tracking-wider">Доходность на вложенное (YOC LTM)</div>
 <div class="text-2xl font-bold text-blue-400 mt-2" id="yieldCostEl">—</div>
-<div class="text-xs text-slate-500 mt-2" id="yieldCostSubEl">дивиденды за всё время / стоимость покупок</div>
+<div class="text-xs text-slate-500 mt-2 leading-relaxed" id="yieldCostSubEl">за последние 12 мес. / стоимость покупок</div>
 </div>
 <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-lg">
 <div class="text-slate-400 text-xs font-medium uppercase tracking-wider">Рост выплат YoY</div>
@@ -280,12 +290,77 @@
   </div>
 </footer>
 <script>
-    let state = { payments: [], positions: [], rawCashFlow: [], transactions: [], moexData: {}, filter: 'all', searchQuery: '', journalType: 'all', journalCompany: 'all', selectedCardYear: '2026', selectedChartYear: 'all', sortKey: 'value', sortDir: 'desc', charts: {} };
+    let state = { payments: [], positions: [], rawCashFlow: [], transactions: [], moexData: {}, filter: 'all', searchQuery: '', journalType: 'all', journalCompany: 'all', journalYear: 'all', selectedCardYear: '2026', selectedChartYear: 'all', sortKey: 'value', sortDir: 'desc', charts: {} };
     const KNOWN_TICKERS = {
+      // Базовые и фонды
       'RU000A0JPNM1': 'IRAO', 'RU000A108X38': 'X5', 'RU0009024277': 'LKOH',
       'RU0009033591': 'TATN', 'RU0009029540': 'SBER', 'RU0009091573': 'TRNFP',
       'RU000A100Q43': 'AKEU', 'RU000A100HQ5': 'RSHU', 'RU000A102EK1': 'TBIO',
-      'US7496552057': 'AGRO', 'RU000A1071D5': 'TKIB', 'RU000A103VN7': 'TCBR'
+      'US7496552057': 'AGRO', 'RU000A1071D5': 'TKIB', 'RU000A103VN7': 'TCBR',
+      // Голубые фишки и популярные акции Мосбиржи (фолбэк до загрузки API MOEX)
+      'RU0009029557': 'SBERP', 'RU0007661625': 'GAZP', 'RU000A0J2Q06': 'ROSN',
+      'RU000A0DKVS5': 'NVTK', 'RU0009062467': 'SIBN', 'RU0006944147': 'TATNP',
+      'RU0008926258': 'SNGS', 'RU0009029524': 'SNGSP', 'RU0007288411': 'GMKN',
+      'RU0009046510': 'CHMF', 'RU0009046452': 'NLMK', 'RU0009084396': 'MAGN',
+      'RU000A0JNAA8': 'PLZL', 'RU0007252813': 'ALRS', 'RU000A0JP5V6': 'VTBR',
+      'RU000A0JR4A1': 'MOEX', 'RU0007775219': 'MTSS', 'RU0008943394': 'RTKM',
+      'RU000A0JKQU8': 'MGNT', 'RU000A0JRKT8': 'PHOR', 'RU0009062285': 'AFLT',
+      'RU000A0JPKH7': 'HYDR', 'RU000A0JP7J7': 'PIKK', 'RU000A0DQZE3': 'AFKS',
+      'RU0009100945': 'BSPB', 'RU000A0JPFP0': 'LSRG', 'RU000A0JNGA5': 'UPRO',
+      'RU0009084446': 'NMTP', 'RU000A0JXNU8': 'FLOT'
+    };
+    const SECTOR_BY_TICKER = {
+      // Нефть и газ
+      LKOH:'Нефть и газ', ROSN:'Нефть и газ', NVTK:'Нефть и газ', GAZP:'Нефть и газ',
+      SIBN:'Нефть и газ', TATN:'Нефть и газ', TATNP:'Нефть и газ', SNGS:'Нефть и газ',
+      SNGSP:'Нефть и газ', BANE:'Нефть и газ', BANEP:'Нефть и газ', RNFT:'Нефть и газ',
+      TRNFP:'Нефть и газ / инфраструктура',
+      // Банки и финансы
+      SBER:'Банки и финансы', SBERP:'Банки и финансы', VTBR:'Банки и финансы', T:'Банки и финансы',
+      TCSG:'Банки и финансы', SVCB:'Банки и финансы', BSPB:'Банки и финансы', CBOM:'Банки и финансы',
+      MOEX:'Банки и финансы', RENI:'Банки и финансы', AFKS:'Банки и финансы', LEAS:'Банки и финансы',
+      MBNK:'Банки и финансы', ZAYM:'Банки и финансы', DOMRF:'Банки и финансы',
+      // Металлургия и добыча
+      GMKN:'Металлургия и добыча', CHMF:'Металлургия и добыча', NLMK:'Металлургия и добыча',
+      MAGN:'Металлургия и добыча', PLZL:'Металлургия и добыча', ALRS:'Металлургия и добыча',
+      RUAL:'Металлургия и добыча', ENPG:'Металлургия и добыча', SELG:'Металлургия и добыча',
+      UGLD:'Металлургия и добыча', MTLR:'Металлургия и добыча', MTLRP:'Металлургия и добыча',
+      RASP:'Металлургия и добыча', VSMO:'Металлургия и добыча',
+      // IT и телеком
+      YDEX:'IT и телеком', YNDX:'IT и телеком', MTSS:'IT и телеком', RTKM:'IT и телеком',
+      RTKMP:'IT и телеком', POSI:'IT и телеком', ASTR:'IT и телеком', HEAD:'IT и телеком',
+      HHRU:'IT и телеком', OZON:'IT и телеком', VKCO:'IT и телеком', SOFL:'IT и телеком',
+      DIAS:'IT и телеком', DATA:'IT и телеком', IVAT:'IT и телеком', CNRU:'IT и телеком',
+      TCBR:'IT и телеком',
+      // Ритейл и потребсектор
+      X5:'Ритейл и потребсектор', FIVE:'Ритейл и потребсектор', MGNT:'Ритейл и потребсектор',
+      LENT:'Ритейл и потребсектор', FIXP:'Ритейл и потребсектор', FIXR:'Ритейл и потребсектор',
+      BELU:'Ритейл и потребсектор', ABRD:'Ритейл и потребсектор', MVID:'Ритейл и потребсектор',
+      AQUA:'Ритейл и потребсектор', HNFG:'Ритейл и потребсектор', WUSH:'Ритейл и потребсектор',
+      MDMG:'Здравоохранение и биотех', GEMC:'Здравоохранение и биотех', PRMD:'Здравоохранение и биотех',
+      TBIO:'Здравоохранение и биотех', TKIB:'Здравоохранение и биотех',
+      // Химия и удобрения
+      PHOR:'Химия и удобрения', AKRN:'Химия и удобрения', KAZT:'Химия и удобрения',
+      NKNC:'Химия и удобрения', NKNCP:'Химия и удобрения',
+      // Энергетика
+      IRAO:'Энергетика', HYDR:'Энергетика', FEES:'Энергетика', UPRO:'Энергетика',
+      MSNG:'Энергетика', LSNG:'Энергетика', LSNGP:'Энергетика', MRKP:'Энергетика',
+      MRKC:'Энергетика', MRKV:'Энергетика', MRKU:'Энергетика', MRKS:'Энергетика',
+      MRKY:'Энергетика', OGKB:'Энергетика', TGKA:'Энергетика', TGKB:'Энергетика',
+      ELFV:'Энергетика', MSRS:'Энергетика',
+      // Транспорт и логистика
+      AFLT:'Транспорт и логистика', FLOT:'Транспорт и логистика', NMTP:'Транспорт и логистика',
+      FESH:'Транспорт и логистика', GLTR:'Транспорт и логистика', NKHP:'Транспорт и логистика',
+      // Недвижимость и строительство
+      PIKK:'Строительство и недвижимость', SMLT:'Строительство и недвижимость',
+      LSRG:'Строительство и недвижимость', ETLN:'Строительство и недвижимость',
+      // Агробизнес
+      AGRO:'Агробизнес', RAGR:'Агробизнес', GCHE:'Агробизнес', SGZH:'Агробизнес',
+      // Фонды / ETF
+      AKEU:'Фонды / ETF', RSHU:'Фонды / ETF', LQDT:'Фонды / ETF', SBMM:'Фонды / ETF',
+      AKMM:'Фонды / ETF', TMOS:'Фонды / ETF', SBMX:'Фонды / ETF', EQMX:'Фонды / ETF',
+      AKME:'Фонды / ETF', OBLG:'Фонды / ETF', BOND:'Фонды / ETF', TPAY:'Фонды / ETF',
+      TMON:'Фонды / ETF', GOLD:'Фонды / ETF', AKGD:'Фонды / ETF', TGLD:'Фонды / ETF'
     };
     // Единая точка поиска котировки: ISIN → данные MOEX; до загрузки котировок — фолбэк по тикеру
     const getQuote = (isin) => state.moexData[isin] || (KNOWN_TICKERS[isin] ? state.moexData[KNOWN_TICKERS[isin]] : null);
@@ -304,6 +379,15 @@
     const uploadScreen = document.getElementById('uploadScreen');
     const fileInput = document.getElementById('fileInput');
     const loadingText = document.getElementById('loadingText');
+    const uploadErrorBox = document.getElementById('uploadErrorBox');
+    const showUploadError = (title, msg) => {
+      if (!uploadErrorBox) { alert(title + '\n' + msg); return; }
+      setText('uploadErrorTitle', title);
+      setText('uploadErrorText', msg);
+      uploadErrorBox.classList.remove('hidden');
+    };
+    const hideUploadError = () => { if (uploadErrorBox) uploadErrorBox.classList.add('hidden'); };
+    document.getElementById('uploadErrorClose')?.addEventListener('click', hideUploadError);
 
     uploadScreen.addEventListener('click', () => fileInput.click());
     uploadScreen.addEventListener('dragover', (e) => { e.preventDefault(); uploadScreen.classList.add('border-red-500'); });
@@ -341,36 +425,49 @@
     async function fetchMoexQuotes() {
       if (!state.positions.length) return;
       document.getElementById('moexStatusEl').innerText = 'Запрос котировок MOEX...';
-      const urls = [
-        'https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json?iss.meta=off',
-        'https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQTF/securities.json?iss.meta=off'
+      const boards = [
+        { url: 'https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json?iss.meta=off', isBond: false },
+        { url: 'https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQTF/securities.json?iss.meta=off', isBond: false },
+        { url: 'https://iss.moex.com/iss/engines/stock/markets/bonds/boards/TQOB/securities.json?iss.meta=off', isBond: true },
+        { url: 'https://iss.moex.com/iss/engines/stock/markets/bonds/boards/TQCB/securities.json?iss.meta=off', isBond: true }
       ];
       const newMap = {}; let matched = 0;
-      for (let raw of urls) {
+      for (const board of boards) {
+        const raw = board.url;
         const endpoints = [raw, `https://corsproxy.io/?${encodeURIComponent(raw)}`, `https://api.allorigins.win/raw?url=${encodeURIComponent(raw)}`];
-        for (let ep of endpoints) {
+        for (const ep of endpoints) {
           try {
             const res = await fetch(ep); if (!res.ok) continue;
             const json = await res.json();
             const marketRows = json.marketdata?.data || [];
-            const mSecId = json.marketdata?.columns.indexOf('SECID');
-            const mLast = json.marketdata?.columns.indexOf('LAST');
+            const mCols = json.marketdata?.columns || [];
+            const mSecId = mCols.indexOf('SECID');
+            const mLast = mCols.indexOf('LAST');
             const live = {};
             marketRows.forEach(r => { if (r[mSecId] && r[mLast]) live[r[mSecId]] = parseFloat(r[mLast]); });
 
             const secRows = json.securities?.data || [];
-            const sSecId = json.securities?.columns.indexOf('SECID');
-            const sIsin = json.securities?.columns.indexOf('ISIN');
-            const sPrev = json.securities?.columns.indexOf('PREVPRICE');
+            const sCols = json.securities?.columns || [];
+            const sSecId = sCols.indexOf('SECID');
+            const sIsin = sCols.indexOf('ISIN');
+            const sPrev = sCols.indexOf('PREVPRICE');
+            const sName = sCols.indexOf('SHORTNAME');
+            const sFace = sCols.indexOf('FACEVALUE');
+            const sAccrued = sCols.indexOf('ACCRUEDINT');
 
-            const sName = json.securities?.columns.indexOf('SHORTNAME');
             secRows.forEach(r => {
               const secid = r[sSecId], isin = r[sIsin];
-              const price = live[secid] || parseFloat(r[sPrev]) || 0;
+              const rawPrice = live[secid] || parseFloat(r[sPrev]) || 0;
+              if (rawPrice <= 0) return;
+              // Для облигаций MOEX отдаёт цену в % от номинала; считаем в рублях с учётом НКД
+              const faceVal = sFace > -1 ? (parseFloat(r[sFace]) || 1000) : 1000;
+              const accrued = sAccrued > -1 ? (parseFloat(r[sAccrued]) || 0) : 0;
+              const price = board.isBond ? (rawPrice / 100) * faceVal + accrued : rawPrice;
               const name = sName > -1 ? String(r[sName] || '') : '';
               if (price > 0) {
-                if (isin) newMap[isin] = { secid, price, name };
-                if (secid) newMap[secid] = { secid, price, name };
+                const entry = { secid, price, name, isBond: board.isBond };
+                if (isin) newMap[isin] = entry;
+                if (secid) newMap[secid] = entry;
                 matched++;
               }
             });
@@ -381,17 +478,50 @@
       if (matched > 0) {
         state.moexData = newMap;
         document.getElementById('moexStatusEl').innerText = `Мосбиржа онлайн (${new Date().toLocaleTimeString('ru-RU')})`;
-        renderPortfolio(); renderMetrics(); renderCharts();
+        renderPortfolio(); renderMetrics(); renderCharts(); renderSectors(); renderForecast(); renderReinvest();
       } else {
         document.getElementById('moexStatusEl').innerText = 'Не удалось обновить (ошибка сети)';
       }
     }
 
+    function detectBrokerReportError(wb) {
+      for (const name of (wb.SheetNames || [])) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' }).slice(0, 30);
+        for (const r of rows) {
+          for (const c of (r || [])) {
+            const s = String(c || '').trim();
+            if (!s) continue;
+            if (/отч[её]тный период должен быть строго меньше текущего дня/i.test(s)) {
+              return {
+                title: '⚠️ Альфа-Инвестиции сформировали пустой отчёт',
+                text: `В файле обнаружено системное сообщение брокера: «${s}». Закажите брокерский отчёт заново и укажите конечную дату не позже вчерашнего дня.`
+              };
+            }
+            if (/данные за указанный период отсутствуют/i.test(s)) {
+              return {
+                title: '⚠️ В отчёте нет данных за выбранный период',
+                text: `Брокер вернул пустой файл («${s}»). Выберите более широкий период при заказе отчёта.`
+              };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
     async function processFile(file) {
+      hideUploadError();
       loadingText.classList.remove('hidden');
       try {
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+
+        const brokerErr = detectBrokerReportError(wb);
+        if (brokerErr) {
+          showUploadError(brokerErr.title, brokerErr.text);
+          fileInput.value = '';
+          return;
+        }
 
         // Средневзвешенная себестоимость по сделкам: покупки наращивают стоимость (с комиссией),
         // продажи списывают по средней; закрытые позиции дают реализованный результат
@@ -430,18 +560,30 @@
         const positionsByIsin = {};
         positions.forEach(p => { positionsByIsin[p.isin] = { name: p.name, ticker: (state.moexData[p.isin] && state.moexData[p.isin].secid) || KNOWN_TICKERS[p.isin] || '' }; });
 
-        state.workbook = wb;
-        state.transactions = buildTransactionsFromWorkbook(wb, trades);
-        state.parseStats = getParseStats();
+        const builtTransactions = buildTransactionsFromWorkbook(wb, trades);
+        const builtStats = getParseStats();
         // Выплаты и денежный поток — из единого парсера «Движение ДС» (buildTransactionsFromWorkbook),
         // чтобы дивиденды в дашборде и в журнале считались из одного источника
-        const cashTx = state.transactions.filter(t => t.source === 'cash');
+        const cashTx = builtTransactions.filter(t => t.source === 'cash');
         const payments = cashTx
           .filter(t => t.type === 'dividend' || t.type === 'coupon')
           .map(t => ({ id: t.row, dateObj: t.dateObj, type: t.type, typeName: t.label, asset: canonicalIssuer(t.asset, t.isin, positionsByIsin, t.comment.split(': ').slice(1).join(': ').substring(0, 200)), netAmount: Math.abs(t.amount), tax: t.tax || 0, isin: t.isin || '' }))
           .filter(p => p.netAmount > 0)
           .sort((a, b) => a.dateObj - b.dateObj);
-        state.rawCashFlow = state.transactions.filter(t => t.type === 'deposit' || t.type === 'withdrawal').map(t => ({ dateObj:t.dateObj, type:t.type, amount:Math.abs(t.amount) }));
+
+        if (positions.length === 0 && payments.length === 0 && builtTransactions.length === 0) {
+          showUploadError(
+            '⚠️ В отчёте не найдено операций и активов',
+            'Убедитесь, что загружен именно генеральный брокерский отчёт Альфа-Инвестиций (.xlsx) с завершёнными сделками или выплатами, и что конечная дата периода меньше сегодняшнего дня.'
+          );
+          fileInput.value = '';
+          return;
+        }
+
+        state.workbook = wb;
+        state.transactions = builtTransactions;
+        state.parseStats = builtStats;
+        state.rawCashFlow = builtTransactions.filter(t => t.type === 'deposit' || t.type === 'withdrawal').map(t => ({ dateObj:t.dateObj, type:t.type, amount:Math.abs(t.amount) }));
         state.payments = payments;
         state.positions = positions;
         state.ledger = ledger;
@@ -471,7 +613,8 @@
         if (positions.length > 0) fetchMoexQuotes();
 
       } catch (err) {
-        alert('Ошибка при чтении файла: ' + err.message);
+        showUploadError('⚠️ Ошибка при чтении файла', err.message || 'Не удалось разобрать файл Excel.');
+        fileInput.value = '';
       } finally {
         loadingText.classList.add('hidden');
       }
@@ -755,8 +898,23 @@
     function paymentMatchesPosition(pay,p){
       if(pay.isin && p.isin && pay.isin===p.isin) return true;
       const a=normalizeName(pay.asset), b=normalizeName(p.name); if(!a||!b) return false;
-      const aliases={IRAO:['интер рао'],X5:['корпоративный центр икс 5','пao корпоративный центр икс 5','x5'],LKOH:['лукойл'],TATN:['татнефть'],SBER:['сбербанк'],TRNFP:['транснефть'],TCBR:['кибербезопасность'],TBIO:['тинькофф биотех','биотех'],AGRO:['русагро','ros agro']};
-      const ticker=KNOWN_TICKERS[p.isin]; if(ticker && aliases[ticker]?.some(x=>a.includes(normalizeName(x)))) return true;
+      const aliases={
+        IRAO:['интер рао'], X5:['корпоративный центр икс 5','пao корпоративный центр икс 5','x5'],
+        LKOH:['лукойл'], TATN:['татнефть'], TATNP:['татнефть'], SBER:['сбербанк'], SBERP:['сбербанк'],
+        TRNFP:['транснефть'], GAZP:['газпром'], ROSN:['роснефть'], NVTK:['новатэк'],
+        SIBN:['газпром нефть'], SNGS:['сургутнефтегаз'], SNGSP:['сургутнефтегаз'],
+        GMKN:['норильский никель','норникель','гмк'], CHMF:['северсталь'], NLMK:['нлмк'],
+        MAGN:['ммк','магнитогорский'], PLZL:['полюс'], ALRS:['алроса'], VTBR:['втб'],
+        MOEX:['московская биржа'], MTSS:['мтс'], RTKM:['ростелеком'], MGNT:['магнит'],
+        PHOR:['фосагро'], AFLT:['аэрофлот'], HYDR:['русгидро'], PIKK:['пик'],
+        AFKS:['афк система','система'], BSPB:['банк санкт петербург'], LSRG:['лср'],
+        UPRO:['юнипро'], NMTP:['нмтп'], FLOT:['совкомфлот'], T:['т технологии','ткс'],
+        SVCB:['совкомбанк'], YDEX:['яндекс'], POSI:['группа позитив','позитив'],
+        ASTR:['группа астра','астра'], HEAD:['хэдхантер','headhunter'],
+        TCBR:['кибербезопасность'], TBIO:['тинькофф биотех','биотех'], AGRO:['русагро','ros agro']
+      };
+      const ticker=(getQuote(p.isin)?.secid || KNOWN_TICKERS[p.isin] || '').toUpperCase();
+      if(ticker && aliases[ticker]?.some(x=>a.includes(normalizeName(x)))) return true;
       const cb=normalizeName(cleanIssuerName(p.name)); if(cb&&(a.includes(cb)||cb.includes(a))) return true;
       return a.includes(b)||b.includes(a);
     }
@@ -979,10 +1137,20 @@
       const ltm = payments.filter(p => p.dateObj >= last12Cut).reduce((s,p)=>s+(p.netAmount||0),0);
       const totalDiv = payments.reduce((s,p)=>s+(p.netAmount||0),0);
 
-      // FIXED v3: YOC считаем от суммы покупок, а не от текущей стоимости
+      // Годовая дивдоходность (LTM) и YOC (LTM); в подписи — накопленная окупаемость за всё время
       const totalBuyCost = (state.positions||[]).reduce((s,p)=>s+(p.buyCost||p.alfaValue||0),0);
-      setText('yieldCurrentEl', portVal > 0 ? ((totalDiv/portVal)*100).toFixed(2)+'%' : '—');
-      document.getElementById('yieldCostEl').innerText = totalBuyCost > 0 ? ((totalDiv/totalBuyCost)*100).toFixed(2)+'%' : '—';
+      const yieldLtmPct = portVal > 0 ? (ltm / portVal) * 100 : 0;
+      const yieldAllPct = portVal > 0 ? (totalDiv / portVal) * 100 : 0;
+      const yocLtmPct = totalBuyCost > 0 ? (ltm / totalBuyCost) * 100 : 0;
+      const yocAllPct = totalBuyCost > 0 ? (totalDiv / totalBuyCost) * 100 : 0;
+      setText('yieldCurrentEl', portVal > 0 ? yieldLtmPct.toFixed(2) + '%' : '—');
+      setText('yieldCurrentSubEl', portVal > 0
+        ? `за 12 мес. (${formatCurrency(ltm)}) · за всё время: ${yieldAllPct.toFixed(1)}%`
+        : 'за последние 12 мес. / текущая стоимость');
+      setText('yieldCostEl', totalBuyCost > 0 ? yocLtmPct.toFixed(2) + '%' : '—');
+      setText('yieldCostSubEl', totalBuyCost > 0
+        ? `за 12 мес. на вложенное · окупаемость за всё время: ${yocAllPct.toFixed(1)}%`
+        : 'за последние 12 мес. / стоимость покупок');
 
       let yoyText='—', yoySub='недостаточно данных';
       if(years.length>=2){
@@ -1040,8 +1208,33 @@
     }
 
 
+    function resolveSector(p, m) {
+      const ticker = (m?.secid || KNOWN_TICKERS[p.isin] || '').toUpperCase();
+      if (ticker && SECTOR_BY_TICKER[ticker]) return SECTOR_BY_TICKER[ticker];
+      if (m?.isBond || /^SU\d/i.test(p.isin || '') || /(^|\s)(офз|облигац|обл\.|бо-[\d]|00\dp)/i.test(p.name || '')) return 'Облигации';
+      if (/(бпиф|зпиф|пиф|etf|фонд)/i.test(p.name || '')) return 'Фонды / ETF';
+      return 'Прочее';
+    }
     function renderSectors(){
-      const map={'RU000A0JPNM1':'Энергетика','RU000A108X38':'Ритейл','RU0009024277':'Нефть и газ','RU0009033591':'Нефть и газ','RU0009029540':'Банки','RU0009091573':'Нефть и газ / инфраструктура','RU000A100Q43':'Фонды / ETF','RU000A100HQ5':'Фонды / ETF','RU000A102EK1':'Биотехнологии','US7496552057':'Агробизнес','RU000A1071D5':'Биотехнологии','RU000A103VN7':'IT / кибербезопасность'}; const by={}; state.positions.forEach(p=>{const m=getQuote(p.isin),v=m?.price>0?p.qty*m.price:(p.alfaValue||p.buyCost||0),sec=map[p.isin]||'Прочее';by[sec]=(by[sec]||0)+v;}); const total=Object.values(by).reduce((a,b)=>a+b,0); const body=document.getElementById('sectorBody'); if(body) body.innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td class="px-3 py-2 text-white">${escapeHtml(k)}</td><td class="px-3 py-2 text-right">${formatCurrency(v)}</td><td class="px-3 py-2 text-right">${total?(v/total*100).toFixed(1):'0.0'}%</td></tr>`).join(''); if(window.Chart&&document.getElementById('sectorChart')){if(state.charts.sector)state.charts.sector.destroy();state.charts.sector=new Chart(document.getElementById('sectorChart'),{type:'doughnut',data:{labels:Object.keys(by),datasets:[{data:Object.values(by),backgroundColor:['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#64748b','#ec4899']} ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',boxWidth:10,font:{size:10}}}}}});}
+      const by={};
+      state.positions.forEach(p=>{
+        const m=getQuote(p.isin);
+        const v=m?.price>0?p.qty*m.price:(p.alfaValue||p.buyCost||0);
+        const sec=resolveSector(p,m);
+        by[sec]=(by[sec]||0)+v;
+      });
+      const total=Object.values(by).reduce((a,b)=>a+b,0);
+      const entries=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+      const body=document.getElementById('sectorBody');
+      if(body) body.innerHTML=entries.map(([k,v])=>`<tr><td class="px-3 py-2 text-white">${escapeHtml(k)}</td><td class="px-3 py-2 text-right">${formatCurrency(v)}</td><td class="px-3 py-2 text-right">${total?(v/total*100).toFixed(1):'0.0'}%</td></tr>`).join('');
+      if(window.Chart&&document.getElementById('sectorChart')){
+        if(state.charts.sector)state.charts.sector.destroy();
+        state.charts.sector=new Chart(document.getElementById('sectorChart'),{
+          type:'doughnut',
+          data:{labels:entries.map(([k])=>k),datasets:[{data:entries.map(([,v])=>v),backgroundColor:['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#06b6d4','#ec4899','#84cc16','#f97316','#64748b']}]},
+          options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',boxWidth:10,font:{size:10}}}}}
+        });
+      }
     }
     function renderForecast(){
       const body=document.getElementById('forecastBody'); if(!body)return; const divs=state.payments.filter(p=>p.type==='dividend'); if(!divs.length){body.innerHTML='<tr><td colspan="3" class="px-3 py-4 text-slate-500">Недостаточно истории</td></tr>';return;} const cut=new Date();cut.setFullYear(cut.getFullYear()-1); const ltm=divs.filter(p=>p.dateObj>=cut); const byMonth=new Array(12).fill(0);ltm.forEach(p=>byMonth[p.dateObj.getMonth()]+=p.netAmount||0);const total=byMonth.reduce((a,b)=>a+b,0);const now=new Date();const months=[];for(let i=1;i<=12;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1);months.push({d,v:total*(byMonth[d.getMonth()]/(total||1))});} const forecast=months.map(x=>x.v),sum=forecast.reduce((a,b)=>a+b,0);document.getElementById('forwardYieldEl').innerText=getPortfolioValueLocal()>0?`Forward Yield ≈ ${(sum/getPortfolioValueLocal()*100).toFixed(2)}%`: '—';body.innerHTML=months.map(x=>`<tr><td class="px-3 py-2 text-slate-300">${x.d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</td><td class="px-3 py-2 text-right text-emerald-400">${formatCurrency(x.v)}</td><td class="px-3 py-2 text-right text-slate-400">${sum?(x.v/sum*100).toFixed(1):'0.0'}%</td></tr>`).join('');if(window.Chart&&document.getElementById('forecastChart')){if(state.charts.forecast)state.charts.forecast.destroy();state.charts.forecast=new Chart(document.getElementById('forecastChart'),{type:'bar',data:{labels:months.map(x=>x.d.toLocaleDateString('ru-RU',{month:'short'})),datasets:[{data:forecast,backgroundColor:'#10b981',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#94a3b8'}},y:{ticks:{color:'#94a3b8'}}}}});}}
